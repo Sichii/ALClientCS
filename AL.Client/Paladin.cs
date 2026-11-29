@@ -73,6 +73,27 @@ public class Paladin : ALClient
     }
 
     /// <summary>
+    ///     Asynchronously uses Command on a monster, which turns on this paladin and rushes in for 2 seconds.
+    /// </summary>
+    /// <param name="targetId">
+    ///     The id of the monster. It must be idle, already on the paladin, or attacking a friendly player.
+    /// </param>
+    /// <remarks>
+    ///     300 mana on a 5 second cooldown at a fixed 240 range, needs level 60 and a Verdict Hammer in the mainhand.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">targetId</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Failed to use 'command' on {targetId}. ({reason})
+    /// </exception>
+    public Task CommandAsync(string targetId)
+    {
+        if (string.IsNullOrEmpty(targetId))
+            throw new ArgumentNullException(nameof(targetId));
+
+        return UseSkillCoreAsync("command", targetId);
+    }
+
+    /// <summary>
     ///     Asynchronously uses Guardian's Oath on an ally, taking 35% of their damage for 8 seconds and restoring mana from
     ///     the health this paladin loses to it.
     /// </summary>
@@ -92,6 +113,28 @@ public class Paladin : ALClient
             throw new ArgumentNullException(nameof(targetId));
 
         return UseSkillCoreAsync("guardians_oath", targetId);
+    }
+
+    /// <summary>
+    ///     Asynchronously uses Intervene on an ally, turning up to 3 monsters attacking them onto this paladin, highest attack
+    ///     first, and warding the ally for 3 seconds.
+    /// </summary>
+    /// <param name="targetId">
+    ///     The id of the ally. Never the paladin itself: the skill refuses self.
+    /// </param>
+    /// <remarks>
+    ///     400 mana on an 8 second cooldown at a fixed 240 range, needs level 60.
+    /// </remarks>
+    /// <exception cref="ArgumentNullException">targetId</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Failed to use 'intervene' on {targetId}. ({reason})
+    /// </exception>
+    public Task InterveneAsync(string targetId)
+    {
+        if (string.IsNullOrEmpty(targetId))
+            throw new ArgumentNullException(nameof(targetId));
+
+        return UseSkillCoreAsync("intervene", targetId);
     }
 
     /// <summary>
@@ -123,6 +166,17 @@ public class Paladin : ALClient
                 id = form.ToString()
                          .ToLowerInvariant()
             });
+
+    /// <summary>
+    ///     Asynchronously uses Pull, turning every monster within 320 that is attacking a friendly player onto this paladin
+    ///     for 2 seconds. Idle monsters stay where they are.
+    /// </summary>
+    /// <remarks>
+    ///     800 mana on a 10 second cooldown, needs level 70 and a Lodestar Aegis in the offhand. No target: the server picks
+    ///     the monsters.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">Failed to use 'pull'. ({reason})</exception>
+    public Task PullAsync() => UseSkillCoreAsync("pull");
 
     /// <summary>Asynchronously uses Purify on a target.</summary>
     /// <param name="targetId">The id of the target.</param>

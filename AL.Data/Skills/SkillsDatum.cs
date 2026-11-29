@@ -58,6 +58,9 @@ public class SkillsDatum : DatumBase<GSkill>
     [JsonPropertyName("cleave")]
     public GSkill Cleave { get; init; } = null!;
 
+    [JsonPropertyName("command")]
+    public GSkill Command { get; init; } = null!;
+
     [JsonPropertyName("curse")]
     public GSkill Curse { get; init; } = null!;
 
@@ -138,6 +141,9 @@ public class SkillsDatum : DatumBase<GSkill>
 
     [JsonPropertyName("interact")]
     public GSkill Interact { get; init; } = null!;
+
+    [JsonPropertyName("intervene")]
+    public GSkill Intervene { get; init; } = null!;
 
     [JsonPropertyName("invis")]
     public GSkill Invis { get; init; } = null!;
@@ -246,6 +252,9 @@ public class SkillsDatum : DatumBase<GSkill>
 
     [JsonPropertyName("power")]
     public GSkill Power { get; init; } = null!;
+
+    [JsonPropertyName("pull")]
+    public GSkill Pull { get; init; } = null!;
 
     [JsonPropertyName("pure_eval")]
     public GSkill PureEval { get; init; } = null!;

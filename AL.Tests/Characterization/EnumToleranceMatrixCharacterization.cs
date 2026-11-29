@@ -210,7 +210,7 @@ public sealed class EnumToleranceMatrixCharacterization
     {
         ["2_dictionaryKeyDegradesInsteadOfThrowing"] = 5,
         ["3_boolTokenRoutedThroughAliases"] = 1,
-        ["4_numericCellNamedByANewMember"] = 4
+        ["4_numericCellNamedByANewMember"] = 5
     };
 
     /// <summary>

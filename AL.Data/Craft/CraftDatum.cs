@@ -189,6 +189,9 @@ public class CraftDatum : DatumBase<Recipe>
     [JsonPropertyName("frostbow")]
     public Recipe Frostbow { get; init; } = null!;
 
+    [JsonPropertyName("frostquiver")]
+    public Recipe Frostquiver { get; init; } = null!;
+
     [JsonPropertyName("froststaff")]
     public Recipe Froststaff { get; init; } = null!;
 
@@ -245,6 +248,9 @@ public class CraftDatum : DatumBase<Recipe>
 
     [JsonPropertyName("lbelt")]
     public Recipe Lbelt { get; init; } = null!;
+
+    [JsonPropertyName("lodestaraegis")]
+    public Recipe Lodestaraegis { get; init; } = null!;
 
     [JsonPropertyName("maceofthedead")]
     public Recipe Maceofthedead { get; init; } = null!;
@@ -402,6 +408,9 @@ public class CraftDatum : DatumBase<Recipe>
     [JsonPropertyName("venomband")]
     public Recipe Venomband { get; init; } = null!;
 
+    [JsonPropertyName("verdicthammer")]
+    public Recipe Verdicthammer { get; init; } = null!;
+
     [JsonPropertyName("vowkeepergloves")]
     public Recipe Vowkeepergloves { get; init; } = null!;
 
@@ -428,6 +437,9 @@ public class CraftDatum : DatumBase<Recipe>
 
     [JsonPropertyName("wingedboots")]
     public Recipe Wingedboots { get; init; } = null!;
+
+    [JsonPropertyName("wintercoat")]
+    public Recipe Wintercoat { get; init; } = null!;
 
     [JsonPropertyName("witchlightmantle")]
     public Recipe Witchlightmantle { get; init; } = null!;

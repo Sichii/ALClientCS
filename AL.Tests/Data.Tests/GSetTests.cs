@@ -31,7 +31,7 @@ public sealed class GSetTests : GameDataTestBed
 
         holidays.Tiers
                 .Should()
-                .HaveCount(17, "the fold runs to the member count, not to the seven tiers authored");
+                .HaveCount(holidays.Items.Count, "the fold runs to the member count, not to the seven tiers authored");
 
         holidays.Tiers[6]
                 .InEffect

@@ -174,6 +174,15 @@ public class JsonConverterTests
     }
 
     [Test]
+    public void DeserializeChestsRemovedTest()
+    {
+        var obj = TestJson.Socket<string[]>("[\"lUHVxKFHEl85OVZf5weJNBii0pip9x\",\"a1\"]");
+
+        obj.Should()
+           .Equal("lUHVxKFHEl85OVZf5weJNBii0pip9x", "a1");
+    }
+
+    [Test]
     public void DeserializeCooperativeDeathTest()
     {
         // a cooperative-boss death sends 'points' as a per-contributor OBJECT, not a scalar

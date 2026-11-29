@@ -169,6 +169,12 @@ public sealed record GMonster : AttributedRecordBase
     public float Rage { get; init; }
 
     /// <summary>
+    ///     If populated, this is a rescue monster: it never attacks or targets anyone, every player hit on it heals it, and
+    ///     reaching full health removes it with the rewards of a kill.
+    /// </summary>
+    public GMonsterRescue? Rescue { get; init; }
+
+    /// <summary>
     ///     The time it takes for this monster to respawn after being killed, in seconds.
     ///     <br />
     ///     If this is -1 the monster does not respawn automatically, and neither does a <see cref="Special" /> one.

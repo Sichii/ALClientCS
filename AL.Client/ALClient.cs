@@ -3352,7 +3352,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     /// <exception cref="InvalidOperationException">Failed to open chest {chestId}. ({reason})</exception>
     /// <exception cref="TimeoutException">Network operation timed out after {timeout}ms.</exception>
     /// <remarks>
-    ///     Only a <c>chest_opened</c> frame removes the chest from <see cref="Chests" />, so an open that fails or times out
+    ///     Only a <c>chest_opened</c> or <c>chests_removed</c> frame removes the chest from <see cref="Chests" />, so an open
+    ///     that fails or times out
     ///     prunes it here instead.
     /// </remarks>
     public async Task<ChestOpenedData> OpenChestAsync(string chestId)
@@ -4255,14 +4256,19 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
                         cancellationToken);
                 }
 
-                //a refused blink is dropped from the rest of the trip, since its causes follow the character
+                //a refused blink is dropped from the rest of the trip, since its causes follow the character - except a
+                //cooldown whose refusal has set the clock, which the re-plan prices as a wait instead of walking it all
                 else if (edge.Type == EdgeType.Blink)
                     await SmartMoveAsync(
                         ends,
-                        options with
-                        {
-                            BlinkCost = null
-                        },
+                        e.Message.ContainsI("on cooldown")
+                        && Cooldowns.TryGetValue(GameData.Skills.Blink.GetCooldownKey("blink"), out var refusedCooldown)
+                        && (refusedCooldown.RemainingMS > 0f)
+                            ? options
+                            : options with
+                            {
+                                BlinkCost = null
+                            },
                         townBlockedOn,
                         cancellationToken);
 
@@ -5640,6 +5646,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
         Socket.On<StartData>(ALSocketMessageType.Start, OnStartAsync);
         Socket.On<ChestOpenedData>(ALSocketMessageType.ChestOpened, OnChestOpened);
+        Socket.On<string[]>(ALSocketMessageType.ChestsRemoved, OnChestsRemoved);
         Socket.On<CharacterData>(ALSocketMessageType.Character, OnCharacterAsync);
         Socket.On<CorrectionData>(ALSocketMessageType.Correction, OnCorrectionAsync);
         Socket.On<GameResponseData>(ALSocketMessageType.GameResponse, OnGameResponseAsync);
@@ -5680,6 +5687,14 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     protected Task<bool> OnChestOpened(ChestOpenedData data)
     {
         Chests.Remove(data.Id, out _);
+
+        return TaskCache.FALSE;
+    }
+
+    protected Task<bool> OnChestsRemoved(string[] ids)
+    {
+        foreach (var id in ids)
+            Chests.Remove(id, out _);
 
         return TaskCache.FALSE;
     }
@@ -5765,6 +5780,17 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     protected async Task<bool> OnCharacterAsync(CharacterData data)
     {
         data.CompensateOnce(PingManager.LowPercentileOffset);
+
+        //shortcut: diagnostic for a merchant seen snapping back under weakness; remove once the cause is known
+        if (!data.ABS
+            && string.Equals(data.Map, Character.Map, StringComparison.OrdinalIgnoreCase)
+            && (Character.Distance(new Point(data.X, data.Y)) > 30f))
+            Logger.Debug(
+                $"[{Character.Name}] Server frame is {Character.Distance(new Point(data.X, data.Y)):N0} from our position: "
+                + $"ours ({Character.X:N0}, {Character.Y:N0}) at speed {Character.Speed:N0}, "
+                + $"server ({data.X:N0}, {data.Y:N0}) at speed {data.Speed:N0}, moving={data.Moving}, "
+                + $"conditions [{string.Join(", ", data.Conditions.Keys)}].");
+
         ShallowMerge<Character>.Merge(data, Character);
 
         //the merge excludes position and destination, so every write to them goes through the one locked path

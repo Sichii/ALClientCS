@@ -40,6 +40,9 @@ public class ConditionsDatum : DatumBase<GCondition>
     [JsonPropertyName("charmed")]
     public GCondition Charmed { get; init; } = null!;
 
+    [JsonPropertyName("compelled")]
+    public GCondition Compelled { get; init; } = null!;
+
     [JsonPropertyName("cursed")]
     public GCondition Cursed { get; init; } = null!;
 
@@ -270,6 +273,9 @@ public class ConditionsDatum : DatumBase<GCondition>
 
     [JsonPropertyName("warcry")]
     public GCondition Warcry { get; init; } = null!;
+
+    [JsonPropertyName("warded")]
+    public GCondition Warded { get; init; } = null!;
 
     [JsonPropertyName("weakness")]
     public GCondition Weakness { get; init; } = null!;

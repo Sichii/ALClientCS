@@ -415,6 +415,9 @@ public class NPCsDatum : DatumBase<GNPC>
     [JsonPropertyName("thief")]
     public GNPC Thief { get; init; } = null!;
 
+    [JsonPropertyName("titlekeeper")]
+    public GNPC Titlekeeper { get; init; } = null!;
+
     [JsonPropertyName("transporter")]
     public GNPC Transporter { get; init; } = null!;
 

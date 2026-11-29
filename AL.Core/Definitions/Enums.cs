@@ -811,7 +811,9 @@ public enum Condition
     Sundered,
     Hexed,
     Rising,
-    Spooked
+    Spooked,
+    Compelled,
+    Warded
 }
 
 /// <summary>

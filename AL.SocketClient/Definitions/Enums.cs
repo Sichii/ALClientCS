@@ -669,6 +669,9 @@ public enum ALSocketMessageType
     [EnumMember(Value = "chest_opened")]
     ChestOpened,
 
+    [EnumMember(Value = "chests_removed")]
+    ChestsRemoved,
+
     [EnumMember(Value = "achievement_progress")]
     AchievementProgress,
     Drop,

@@ -50,4 +50,31 @@ public class GMonsterTests
                        null
                    ]);
     }
+
+    [Test]
+    public void ARescueBlockReadsAsTheRescueTuning()
+    {
+        var monster = TestJson.Data<GMonster>(
+            """{"name":"Reindeer","rescue":{"start":0.08,"drain":0.00025,"floor":0.03,"color":"#E0493E"}}""")!;
+
+        monster.Rescue
+               .Should()
+               .BeEquivalentTo(
+                   new GMonsterRescue
+                   {
+                       Start = 0.08f,
+                       Drain = 0.00025f,
+                       Floor = 0.03f
+                   });
+    }
+
+    [Test]
+    public void AMonsterWithoutARescueBlockHasNoRescue()
+    {
+        var monster = TestJson.Data<GMonster>("""{"name":"Crab"}""")!;
+
+        monster.Rescue
+               .Should()
+               .BeNull();
+    }
 }

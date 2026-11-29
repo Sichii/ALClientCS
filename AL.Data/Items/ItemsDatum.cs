@@ -619,6 +619,9 @@ public class ItemsDatum : DatumBase<GItem>
     [JsonPropertyName("frostfang")]
     public GItem Frostfang { get; init; } = null!;
 
+    [JsonPropertyName("frostquiver")]
+    public GItem Frostquiver { get; init; } = null!;
+
     [JsonPropertyName("frostscale")]
     public GItem Frostscale { get; init; } = null!;
 
@@ -835,6 +838,9 @@ public class ItemsDatum : DatumBase<GItem>
     [JsonPropertyName("hpotx")]
     public GItem Hpotx { get; init; } = null!;
 
+    [JsonPropertyName("icecrown")]
+    public GItem Icecrown { get; init; } = null!;
+
     [JsonPropertyName("iceskates")]
     public GItem Iceskates { get; init; } = null!;
 
@@ -867,6 +873,9 @@ public class ItemsDatum : DatumBase<GItem>
 
     [JsonPropertyName("jewellerybox")]
     public GItem Jewellerybox { get; init; } = null!;
+
+    [JsonPropertyName("jinglebell")]
+    public GItem Jinglebell { get; init; } = null!;
 
     [JsonPropertyName("keepsakependant")]
     public GItem Keepsakependant { get; init; } = null!;
@@ -909,6 +918,9 @@ public class ItemsDatum : DatumBase<GItem>
 
     [JsonPropertyName("lmace")]
     public GItem Lmace { get; init; } = null!;
+
+    [JsonPropertyName("lodestaraegis")]
+    public GItem Lodestaraegis { get; init; } = null!;
 
     [JsonPropertyName("lostearring")]
     public GItem Lostearring { get; init; } = null!;
@@ -1546,6 +1558,9 @@ public class ItemsDatum : DatumBase<GItem>
     [JsonPropertyName("starkillers")]
     public GItem Starkillers { get; init; } = null!;
 
+    [JsonPropertyName("starlightmace")]
+    public GItem Starlightmace { get; init; } = null!;
+
     [JsonPropertyName("stealthcape")]
     public GItem Stealthcape { get; init; } = null!;
 
@@ -1768,6 +1783,9 @@ public class ItemsDatum : DatumBase<GItem>
     [JsonPropertyName("verdantspore")]
     public GItem Verdantspore { get; init; } = null!;
 
+    [JsonPropertyName("verdicthammer")]
+    public GItem Verdicthammer { get; init; } = null!;
+
     [JsonPropertyName("vgloves")]
     public GItem Vgloves { get; init; } = null!;
 
@@ -1869,6 +1887,9 @@ public class ItemsDatum : DatumBase<GItem>
 
     [JsonPropertyName("wingedboots")]
     public GItem Wingedboots { get; init; } = null!;
+
+    [JsonPropertyName("wintercoat")]
+    public GItem Wintercoat { get; init; } = null!;
 
     [JsonPropertyName("witchlightmantle")]
     public GItem Witchlightmantle { get; init; } = null!;
