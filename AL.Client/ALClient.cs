@@ -5852,6 +5852,16 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
     protected Task<bool> OnDisappearAsync(DisappearData data)
     {
+        //a rescued monster (the holiday Reindeer healed to full) pays out like a kill but leaves with disappear, not death
+        if ("rescued".EqualsI(data.Reason))
+            return OnDeathAsync(
+                new DeathData
+                {
+                    Id = data.Id,
+                    LuckM = data.LuckM,
+                    Points = data.Points
+                });
+
         DestroyEntity(data.Id);
 
         return TaskCache.FALSE;

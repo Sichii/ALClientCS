@@ -183,6 +183,23 @@ public class JsonConverterTests
     }
 
     [Test]
+    public void DeserializeRescuedDisappearTest()
+    {
+        var obj = TestJson.Socket<DisappearData>("{\"id\":\"3\",\"luckm\":1,\"points\":{\"makiz\":1200.5},\"reason\":\"rescued\"}");
+
+        obj.Reason
+           .Should()
+           .Be("rescued");
+
+        obj.Points
+           .Should()
+           .ContainKey("makiz")
+           .WhoseValue
+           .Should()
+           .Be(1200.5f);
+    }
+
+    [Test]
     public void DeserializeCooperativeDeathTest()
     {
         // a cooperative-boss death sends 'points' as a per-contributor OBJECT, not a scalar

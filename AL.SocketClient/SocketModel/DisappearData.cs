@@ -25,6 +25,18 @@ public sealed record DisappearData
     [JsonPropertyName("invis")]
     public bool Invisible { get; init; }
 
+    /// <summary>
+    ///     The remover's luck multiplier, sent when a monster is removed.
+    /// </summary>
+    [JsonPropertyName("luckm")]
+    public float LuckM { get; init; }
+
+    /// <summary>
+    ///     If populated, each contributor's accumulated points by character name, for a cooperative monster's removal.
+    /// </summary>
+    [JsonPropertyName("points")]
+    public IReadOnlyDictionary<string, float>? Points { get; init; }
+
     /// <summary>The reason the entity disappeared.</summary>
     public string Reason { get; init; } = string.Empty;
 
