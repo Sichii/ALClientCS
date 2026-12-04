@@ -24,4 +24,7 @@ public sealed record DeathData
     /// </summary>
     [JsonPropertyName("points")]
     public IReadOnlyDictionary<string, float>? Points { get; init; }
-}
+
+    /// <summary>If populated, why the entity was removed.</summary>
+    public string? Reason { get; init; }
+}

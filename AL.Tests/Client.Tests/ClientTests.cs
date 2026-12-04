@@ -42,7 +42,7 @@ public class ClientTests
     [Arguments("t11-start-frame.json")]
     public void ACharacterFrameCarriesNoWalkUntilTheCharacterHasWalked(string snapshot)
     {
-        var frame = TestJson.Socket<CharacterData>(Fixture.ReadCommittedSnapshot(snapshot)!)!;
+        var frame = TestJson.Socket<StartData>(Fixture.ReadCommittedSnapshot(snapshot)!)!;
 
         frame.PresentFields
              .Should()
@@ -446,4 +446,4 @@ public class ClientTests
               .Should()
               .BeFalse();
     }
-}
+}

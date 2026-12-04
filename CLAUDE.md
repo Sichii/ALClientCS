@@ -267,6 +267,18 @@ about" diverge silently.
 
 The server invalidates an entity when it dies, when the client travels too far from it, or when the client changes maps.
 
+**A client event carries the entity itself, after the client has changed its own state.** `ALClient` registers its
+socket handlers before any consumer, so a consumer that listens to a raw frame and then looks the entity up finds it
+already gone. Use the client event instead: `OnHit` (`EntityHitData`: target and attacker resolved before a killing hit
+removes the target), `OnKillCredit` (`KillCreditData.Monster`: the monster that hit removed, burn ticks included; null
+for a monster-on-monster kill, whose hit arrives in the next entities frame after the credit),
+`OnMonsterDeath` (`MonsterDeathData.Monster`, raised once the monster has left `Monsters` whichever frame killed it).
+Each is raised through `Raise`, one try/catch per subscriber, so a throwing handler skips nobody. A killing hit removes
+a
+monster only: the server flags `kill` on a player too, and a dead player stays in `Players`. A full entities frame
+updates the entries in place and removes only ids it omits, so a held `Monster` or `Player` keeps updating. Entities are
+pruned by the server's per-axis vision box (`VISION_HALF_WIDTH`, `VISION_HALF_HEIGHT`), not a radius.
+
 **When an awaited emit times out, check its confirmation predicate first.** A predicate that can never match burns the
 full `NetworkTimeoutMS`, then throws a network error for an operation the server already performed or already refused.
 

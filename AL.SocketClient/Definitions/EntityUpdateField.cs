@@ -30,6 +30,16 @@ public enum EntityUpdateField : uint
 
     Level = 1u << 10,
     Map = 1u << 24,
+
+    /// <summary>
+    ///     The server bumps <c>cid</c> on every change a client must re-read, so it is copied whenever it is sent.
+    /// </summary>
+    ContinuousId = 1u << 25,
+
+    /// <summary>
+    ///     A monster's <c>1hp</c> flag, which the server toggles live and omits when it equals the definition.
+    /// </summary>
+    OneHP = 1u << 26,
     MaxHP = 1u << 11,
     MaxMP = 1u << 12,
     MoveNum = 1u << 13,
@@ -48,4 +58,4 @@ public enum EntityUpdateField : uint
     X = 1u << 19,
     XP = 1u << 20,
     Y = 1u << 21
-}
+}

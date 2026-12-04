@@ -1,6 +1,8 @@
 #region
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AL.Core.Definitions;
+using AL.SocketClient.Definitions;
 #endregion
 
 namespace AL.SocketClient.Model;
@@ -25,6 +27,13 @@ public class Monster : EntityBase, IEquatable<Monster>
     public bool? Cooperative { get; init; }
 
     /// <summary>
+    ///     If populated, the socket events that rode on this monster's entry, each a <c>[name, payload]</c> array, such as the
+    ///     <c>ui</c> heal of a self-healing monster.
+    /// </summary>
+    [JsonPropertyName("events")]
+    public IReadOnlyList<JsonArray>? Events { get; init; }
+
+    /// <summary>
     ///     <b>NULLABLE.</b> If populated, a per-monster drop table as raw <c>[chance, item]</c> tuples, overriding the type's
     ///     defaults. Not interpreted by this client.
     /// </summary>
@@ -38,10 +47,17 @@ public class Monster : EntityBase, IEquatable<Monster>
     public string Name { get; init; } = null!;
 
     /// <summary>
-    ///     Whether this monster dies in a single hit regardless of damage dealt.
+    ///     Whether every hit on this monster is cut to 1 damage, or 2 on a crit. The server toggles it live (the crab king
+    ///     while its big crab lives) and omits it when it equals the monster's definition.
     /// </summary>
     [JsonPropertyName("1hp")]
-    public bool OneHP { get; init; }
+    [JsonInclude]
+    public bool OneHP { get; protected set; }
+
+    /// <summary>If populated, a cave actor's cosmetics.</summary>
+    [JsonPropertyName("cx")]
+    [JsonInclude]
+    public CosmeticInfo? Cosmetics { get; protected set; }
 
     /// <summary>
     ///     <b>NULLABLE.</b> For a pet or trap, the id of the character that owns it.
@@ -100,9 +116,20 @@ public class Monster : EntityBase, IEquatable<Monster>
         if (other.Cave is not null)
         {
             Cave = other.Cave;
+            Cosmetics = other.Cosmetics;
             Slots = other.Slots;
         }
 
+        if ((other.PresentFields & EntityUpdateField.OneHP) != 0)
+            OneHP = other.OneHP;
+
         base.Update(other);
+    }
+
+    /// <inheritdoc />
+    protected override void ApplySoftDefault(EntityUpdateField field, double value)
+    {
+        if (field == EntityUpdateField.OneHP)
+            OneHP = value != 0;
     }
 }

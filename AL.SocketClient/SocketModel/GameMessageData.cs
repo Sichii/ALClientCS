@@ -51,4 +51,15 @@ public sealed record GameMessageData : IOptionalObject
     /// </remarks>
     [JsonPropertyName("phrase_args")]
     public JsonObject? PhraseArgs { get; init; }
+
+    /// <summary>
+    ///     If populated, the machine-readable reason behind a <c>game_error</c>, such as <c>ingame</c> or
+    ///     <c>poker_hand_active</c>.
+    /// </summary>
+    public string? Reason { get; init; }
+
+    /// <summary>
+    ///     Whether the line belongs to a seasonal event, which a <c>server_message</c> flags.
+    /// </summary>
+    public bool Event { get; init; }
 }

@@ -41,6 +41,16 @@ public sealed record DisappearData
     public string Reason { get; init; } = string.Empty;
 
     /// <summary>
+    ///     Whether the entity only left the character's view, rather than leaving the map.
+    /// </summary>
+    public bool Outside { get; init; }
+
+    /// <summary>
+    ///     If populated, the name of the skill a refused attack or heal was aimed with, sent with the <c>not_there</c> reason.
+    /// </summary>
+    public string? Place { get; init; }
+
+    /// <summary>
     ///     If populated, the entity transported to another map.
     ///     <br />
     ///     This is the accessor of the map they transported to.
@@ -63,4 +73,4 @@ public sealed record DisappearData
     /// </summary>
     [JsonIgnore]
     public int? ToSpawnId { get; internal set; }
-}
+}

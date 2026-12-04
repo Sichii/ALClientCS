@@ -86,11 +86,21 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     private readonly Lock HopScoreSync = new();
 
     /// <summary>
-    ///     The monsters a killing hit removed, kept until the death frame names them, since that frame carries only the id.
+    ///     The monsters a killing hit removed, oldest first, kept until the death frame names them since that frame carries
+    ///     only the id. A full entities update clears it, and a monster that shows up in any entities frame leaves it.
     /// </summary>
+    private readonly List<KilledMonster> KilledByHit = [];
 
-    //ponytail: never pruned, so a kill hit with no death frame after it leaves one entry
-    private readonly ConcurrentDictionary<string, Monster> KilledByHit = new();
+    /// <summary>
+    ///     The count of entities frames so far, which stamps each entry of <see cref="KilledByHit" />.
+    /// </summary>
+    private int EntitiesFrame;
+
+    private sealed record KilledMonster(Monster Monster, int Frame);
+
+    private readonly Lock KilledByHitSync = new();
+
+    private readonly Lock BossInfoSync = new();
 
     /// <summary>
     ///     Held across every <c>move</c> emit, so checking for a hop and sending one are a single step.
@@ -134,12 +144,6 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     ///     that moment learns it. An entry is dropped once the boss is seen live.
     /// </remarks>
     public ConcurrentDictionary<string, DateTime> BossSpawns { get; } = new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>
-    ///     The emotions this character has unlocked and their unlock timestamps. Populated from <c>start</c> only; the server
-    ///     never re-sends it on a <c>player</c> frame.
-    /// </summary>
-    public IReadOnlyDictionary<Emotion, float> Emotion { get; private set; }
 
     /// <summary>
     ///     This will be populated upon connecting. The bosses and events currently active on this <see cref="Server" />.
@@ -314,7 +318,6 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         Projectiles = new ConcurrentDictionary<string, ActionData>();
         BaseGold = new Dictionary<string, IReadOnlyDictionary<string, int>>();
         Cooldowns = new ConcurrentDictionary<string, CooldownInfo>(StringComparer.OrdinalIgnoreCase);
-        Emotion = new Dictionary<Emotion, float>();
         EventsAndBosses = new EventAndBossInfo();
         Friends = new List<string>();
         Home = null;
@@ -367,7 +370,9 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     public event EventHandler<GameEventData>? OnGameEvent;
 
     /// <summary>
-    ///     An event fired when this character is credited with a monster kill.
+    ///     An event fired when this character is credited with a monster kill, after the killing hit and before the death.
+    ///     <see cref="KillCreditData.Monster" /> is the monster that hit removed, null when none did. A monster killed by
+    ///     another monster has none: that hit rides in the next entities frame, after the credit and death have gone out.
     /// </summary>
     public event EventHandler<KillCreditData>? OnKillCredit;
 
@@ -378,10 +383,17 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     public event EventHandler<MagiportData>? OnMagiport;
 
     /// <summary>
-    ///     An event fired when a monster in view dies, before the entity is dropped. Once per death, unlike
-    ///     <see cref="OnKillCredit" />, which the server sends to every party member.
+    ///     An event fired when a monster in view dies, after it has left <see cref="Monsters" /> whichever frame killed it.
+    ///     Once per death, unlike <see cref="OnKillCredit" />, which the server sends to every party member.
     /// </summary>
     public event EventHandler<MonsterDeathData>? OnMonsterDeath;
+
+    /// <summary>
+    ///     An event fired for every hit frame, after the client applied its damage. The entities are resolved before a killing
+    ///     hit removes a monster, so the target of a kill is still named. A monster's attack on another monster arrives in the
+    ///     next entities frame's events, so it can follow the kill credit and death of its target.
+    /// </summary>
+    public event EventHandler<EntityHitData>? OnHit;
 
     /// <summary>
     ///     The skill whose cooldown the server's potion timer sets for a health potion or a health regen.
@@ -996,14 +1008,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
             }
         }
 
-        try
-        {
-            OnReconnected?.Invoke(this, EventArgs.Empty);
-        } catch (Exception e)
-        {
-            //a subscriber's failure is not a failed change of server - the socket is live and authenticated
-            Logger.Error($"OnReconnected subscriber threw. {e}");
-        }
+        //a subscriber's failure is not a failed change of server - the socket is live and authenticated
+        Raise(OnReconnected);
     }
 
     /// <summary>
@@ -1237,14 +1243,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         var reason = Socket.LastDisconnectReason;
 
         if (reason != null)
-            try
-            {
-                OnDisconnectReason?.Invoke(this, reason);
-            } catch (Exception e)
-            {
-                //a subscriber's failure must not skip the dispose and retry loop below
-                Logger.Error($"OnDisconnectReason subscriber threw. {e}");
-            }
+            Raise(OnDisconnectReason, reason);
 
         try
         {
@@ -1306,14 +1305,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
                     return;
                 }
 
-                try
-                {
-                    OnReconnected?.Invoke(this, EventArgs.Empty);
-                } catch (Exception e)
-                {
-                    //a subscriber's failure is not a failed reconnect
-                    Logger.Error($"OnReconnected subscriber threw. {e}");
-                }
+                Raise(OnReconnected);
 
                 return;
             } catch
@@ -3196,7 +3188,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         moveNumAtEmit = Character.SetMoving(point)
                                  .MoveNum;
 
-        OnMoveStarted?.Invoke(this, EventArgs.Empty);
+        Raise(OnMoveStarted);
 
         //set beside moveNumAtEmit, since the callback above is gated on it
         setMovingAt = DateTime.UtcNow;
@@ -5680,9 +5672,52 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         EntityManager.AttachListener();
     }
 
-    private void RaiseEmit(object? sender, ALSocketEmitType emitType) => OnEmit?.Invoke(this, emitType);
+    private void RaiseEmit(object? sender, ALSocketEmitType emitType) => Raise(OnEmit, emitType);
 
-    private void RaiseLimitDcReport(object? sender, LimitDcReportData report) => OnLimitDcReport?.Invoke(this, report);
+    private void RaiseLimitDcReport(object? sender, LimitDcReportData report) => Raise(OnLimitDcReport, report);
+
+    /// <summary>
+    ///     Raises a client event, giving each subscriber its own try/catch so one that throws cannot skip the rest or abort
+    ///     the code after the raise.
+    /// </summary>
+    /// <typeparam name="T">The event's payload type.</typeparam>
+    /// <param name="handler">The event field.</param>
+    /// <param name="data">The payload handed to every subscriber.</param>
+    /// <param name="eventName">
+    ///     The event's name for the log, filled in from the argument expression.
+    /// </param>
+    protected void Raise<T>(EventHandler<T>? handler, T data, [CallerArgumentExpression(nameof(handler))] string? eventName = null)
+    {
+        if (handler is null)
+            return;
+
+        foreach (var subscriber in handler.GetInvocationList()
+                                          .Cast<EventHandler<T>>())
+            try
+            {
+                subscriber(this, data);
+            } catch (Exception e)
+            {
+                Logger.Error($"{eventName} subscriber threw. {e}");
+            }
+    }
+
+    /// <inheritdoc cref="Raise{T}" />
+    protected void Raise(EventHandler? handler, [CallerArgumentExpression(nameof(handler))] string? eventName = null)
+    {
+        if (handler is null)
+            return;
+
+        foreach (var subscriber in handler.GetInvocationList()
+                                          .Cast<EventHandler>())
+            try
+            {
+                subscriber(this, EventArgs.Empty);
+            } catch (Exception e)
+            {
+                Logger.Error($"{eventName} subscriber threw. {e}");
+            }
+    }
 
     protected Task<bool> OnChestOpened(ChestOpenedData data)
     {
@@ -5701,49 +5736,56 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
     protected Task<bool> OnPartyInvited(InviteData data)
     {
-        OnPartyInvite?.Invoke(this, data);
+        Raise(OnPartyInvite, data);
 
         return TaskCache.FALSE;
     }
 
     protected Task<bool> OnPartyRequested(RequestData data)
     {
-        OnPartyRequest?.Invoke(this, data);
+        Raise(OnPartyRequest, data);
 
         return TaskCache.FALSE;
     }
 
     protected Task<bool> OnCodeMessageReceived(CmData data)
     {
-        OnCodeMessage?.Invoke(this, data);
+        Raise(OnCodeMessage, data);
 
         return TaskCache.FALSE;
     }
 
     protected Task<bool> OnMagiportOffered(MagiportData data)
     {
-        OnMagiport?.Invoke(this, data);
+        Raise(OnMagiport, data);
 
         return TaskCache.FALSE;
     }
 
     protected Task<bool> OnGameEventReceived(GameEventData data)
     {
-        OnGameEvent?.Invoke(this, data);
+        Raise(OnGameEvent, data);
 
         return TaskCache.FALSE;
     }
 
     protected Task<bool> OnKillCredited(KillCreditData data)
     {
-        OnKillCredit?.Invoke(this, data);
+        Raise(
+            OnKillCredit,
+            TryFindKilledByHit(data.MonsterType, out var monster)
+                ? data with
+                {
+                    Monster = monster
+                }
+                : data);
 
         return TaskCache.FALSE;
     }
 
     protected Task<bool> OnDiceReceived(DiceData data)
     {
-        OnDice?.Invoke(this, data);
+        Raise(OnDice, data);
 
         return TaskCache.FALSE;
     }
@@ -5757,7 +5799,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     /// </returns>
     protected Task<bool> OnTavernReceived(TavernData data)
     {
-        OnTavern?.Invoke(this, data);
+        Raise(OnTavern, data);
 
         return TaskCache.FALSE;
     }
@@ -5831,17 +5873,12 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
     protected Task<bool> OnDeathAsync(DeathData data)
     {
-        //raised before the drop, since the frame carries only the id; a killing hit has already dropped it
-        if (KilledByHit.TryRemove(data.Id, out var monster) || Monsters.TryGetValue(data.Id, out monster))
+        //the frame carries only the id; a killing hit already took it out of Monsters
+        if (TryTakeKilledByHit(data.Id, out var monster) || Monsters.Remove(data.Id, out monster))
         {
-            OnMonsterDeath?.Invoke(
-                this,
-                new MonsterDeathData(monster, data.Points));
-
             ForgetBoss(monster.Name);
+            Raise(OnMonsterDeath, new MonsterDeathData(monster, data.Points));
         }
-
-        DestroyEntity(data.Id);
 
         return TaskCache.FALSE;
     }
@@ -5870,12 +5907,12 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         return TaskCache.FALSE;
     }
 
-    protected Task<bool> OnEntitiesAsync(EntitiesData data)
+    protected async Task<bool> OnEntitiesAsync(EntitiesData data)
     {
         //a transport races new_map against in-flight entities for the previous instance; the first frame after login
         //seeds the instance
         if (!string.IsNullOrEmpty(Character.In) && !data.In.EqualsI(Character.In))
-            return TaskCache.FALSE;
+            return false;
 
         UpdateMonsters(
             data.Monsters,
@@ -5893,7 +5930,24 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         if (!string.IsNullOrEmpty(data.In))
             Character.UpdateMap(data.In, data.Map);
 
-        return TaskCache.FALSE;
+        //after the state above, so a replayed event reads the frame it rode on
+        foreach (var monster in data.Monsters)
+            if (monster.Events is { Count: > 0 } events)
+                foreach (var jArr in events)
+                {
+                    var raw = jArr.ToJsonString();
+
+                    //one bad event must not skip the rest of the frame
+                    try
+                    {
+                        await Socket.HandleEventAsync(raw);
+                    } catch (Exception e)
+                    {
+                        Logger.Error($"Failed to handle a monster's event. ({raw}){Environment.NewLine}{e}");
+                    }
+                }
+
+        return false;
     }
 
     //TODO: figure out how to handle eval
@@ -5990,46 +6044,33 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
     protected Task<bool> OnHitAsync(HitData data)
     {
-        if (!string.IsNullOrEmpty(data.ProjectileId) && Projectiles.TryGetValue(data.ProjectileId, out var projectile))
-        {
+        //resolved first, since a killing hit removes the target below. a reflect hit's "id" is the entity that reflected
+        //and "hid" the attacker it reflects at; on a burn tick of a monster "hid" is the burner's name
+        var target = GetEntity(data.Id);
+        var attacker = string.IsNullOrEmpty(data.HitId) ? null : GetEntity(data.HitId);
+
+        //a reflect hit settles the original projectile with no damage; the reflected one is a new projectile that
+        //arrives with its own action and its own hit
+        if (!string.IsNullOrEmpty(data.ProjectileId))
             Projectiles.Remove(data.ProjectileId, out _);
 
-            if ((data.Reflect != 0) && !string.IsNullOrEmpty(projectile.ProjectileId))
-            {
-                var newProjectile = projectile with
-                {
-                    Damage = data.Reflect,
-                    Target = data.HitId,
-                    X = Character.X,
-                    Y = Character.Y
-                };
+        if (data.Damage != 0)
+            target?.ApplyDamage(data.Damage);
 
-                Projectiles.AddOrUpdate(newProjectile.ProjectileId, newProjectile, (_, _) => newProjectile);
-            }
-        }
-
-        if (data.Kill)
+        //the server flags a kill on a player too, but a dead player stays an entity
+        if (data.Kill && target is Monster killed)
         {
-            if (Monsters.TryGetValue(data.Id, out var killed))
+            lock (KilledByHitSync)
             {
-                KilledByHit[data.Id] = killed;
-                ForgetBoss(killed.Name);
+                //a monster that took a killing hit and lived comes back under the same id, so the newest stash wins
+                KilledByHit.RemoveAll(entry => entry.Monster.Id == killed.Id);
+                KilledByHit.Add(new KilledMonster(killed, EntitiesFrame));
             }
 
-            DestroyEntity(data.Id);
-        } else if (data.Damage != 0)
-        {
-            var entity = GetEntity(data.Id);
-            entity?.ApplyDamage(data.Damage);
+            Monsters.Remove(data.Id, out _);
         }
 
-        if (data.Reflect != 0)
-        {
-            //the reflect shape omits "source", and "source" is the attack type rather than an id anyway.
-            //"hid" is the attacker, which is who takes the reflected damage.
-            var sourceEntity = GetEntity(data.HitId);
-            sourceEntity?.ApplyDamage(data.Reflect);
-        }
+        Raise(OnHit, new EntityHitData(data, target, attacker));
 
         return TaskCache.FALSE;
     }
@@ -6092,7 +6133,10 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     protected Task<bool> OnServerInfo(EventAndBossData data)
     {
         var bossInfoDic = (Dictionary<string, BossInfo>)data.BossInfo;
-        EventsAndBosses = data;
+
+        lock (BossInfoSync)
+            EventsAndBosses = data;
+
         RecordBossSpawns(data);
 
         foreach ((var name, var bossInfo) in bossInfoDic)
@@ -6146,9 +6190,11 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     protected async Task<bool> OnStartAsync(StartData data)
     {
         BaseGold = data.BaseGold;
-        EventsAndBosses = data.EventAndBossInfo;
+
+        lock (BossInfoSync)
+            EventsAndBosses = data.EventAndBossInfo;
+
         RecordBossSpawns(data.EventAndBossInfo);
-        Emotion = data.Emotion;
         Friends = data.Friends;
         Home = data.Home;
         ExclusiveCosmetics = data.ExclusiveCosmetics;
@@ -6343,7 +6389,54 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     /// <remarks>
     ///     Deaths only: the server also sends <c>disappear</c> for a living boss a skill was aimed at from out of sight.
     /// </remarks>
-    private void ForgetBoss(string monsterType) => ((Dictionary<string, BossInfo>)EventsAndBosses.BossInfo).Remove(monsterType);
+    private void ForgetBoss(string monsterType)
+    {
+        lock (BossInfoSync)
+        {
+            if (!EventsAndBosses.BossInfo.ContainsKey(monsterType))
+                return;
+
+            var remaining = new Dictionary<string, BossInfo>(EventsAndBosses.BossInfo);
+            remaining.Remove(monsterType);
+
+            EventsAndBosses = EventsAndBosses with
+            {
+                BossInfo = remaining
+            };
+        }
+    }
+
+    private bool TryTakeKilledByHit(string id, [MaybeNullWhen(false)] out Monster monster)
+    {
+        lock (KilledByHitSync)
+        {
+            var index = KilledByHit.FindIndex(killed => killed.Monster.Id == id);
+
+            if (index < 0)
+            {
+                monster = null;
+
+                return false;
+            }
+
+            monster = KilledByHit[index].Monster;
+            KilledByHit.RemoveAt(index);
+
+            return true;
+        }
+    }
+
+    private bool TryFindKilledByHit(string monsterType, [MaybeNullWhen(false)] out Monster monster)
+    {
+        lock (KilledByHitSync)
+        {
+            //only a hit since the last entities frame: an older stash is a kill the credit does not belong to
+            monster = KilledByHit.FindLast(killed => (killed.Frame == EntitiesFrame) && killed.Monster.Name.EqualsI(monsterType))
+                                 ?.Monster;
+
+            return monster is not null;
+        }
+    }
 
     protected EntityBase? GetEntity(string id) => Players.GetValueOrDefault(id) as EntityBase ?? Monsters.GetValueOrDefault(id);
 
@@ -6541,8 +6634,18 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         string map,
         EntitiesUpdateType updateType)
     {
-        if (updateType == EntitiesUpdateType.All)
-            Monsters.Clear();
+        lock (KilledByHitSync)
+        {
+            EntitiesFrame++;
+
+            //a full frame is the whole set, so a stash the death frame never claimed is stale
+            if (updateType == EntitiesUpdateType.All)
+                KilledByHit.Clear();
+            else
+
+                //a monster the frame lists is alive: a killing hit it survived, such as the cave Dark Mage resetting
+                KilledByHit.RemoveAll(entry => monsters.Any(monster => monster.Id == entry.Monster.Id));
+        }
 
         foreach (var monster in monsters)
         {
@@ -6564,6 +6667,17 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
                 Monsters.TryAdd(monster.Id, monster);
             }
         }
+
+        //in place, so a monster a handler holds keeps updating and a reader never sees the set emptied
+        if (updateType == EntitiesUpdateType.All)
+        {
+            var frameIds = monsters.Select(monster => monster.Id)
+                                   .ToHashSet();
+
+            foreach (var id in Monsters.Keys)
+                if (!frameIds.Contains(id))
+                    Monsters.Remove(id, out _);
+        }
     }
 
     protected void UpdatePlayers(
@@ -6572,9 +6686,6 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         string map,
         EntitiesUpdateType updateType)
     {
-        if (updateType == EntitiesUpdateType.All)
-            Players.Clear();
-
         foreach (var player in players)
         {
             player.UpdateMap(@in, map);
@@ -6590,6 +6701,17 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
                 player.SetHitBox(GameData.DEFAULT_CHARACTER_HIT_BOX);
                 Players.TryAdd(player.Id, player);
             }
+        }
+
+        //in place, like the monsters
+        if (updateType == EntitiesUpdateType.All)
+        {
+            var frameIds = players.Select(player => player.Id)
+                                  .ToHashSet();
+
+            foreach (var id in Players.Keys)
+                if (!frameIds.Contains(id))
+                    Players.Remove(id, out _);
         }
     }
 

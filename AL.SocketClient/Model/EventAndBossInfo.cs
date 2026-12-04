@@ -9,6 +9,37 @@ namespace AL.SocketClient.Model;
 /// </summary>
 public record EventAndBossInfo
 {
+    /// <summary>
+    ///     If populated, the name of the character whose blessing is running on this server.
+    /// </summary>
+    [JsonPropertyName("blessed_by")]
+    public string? BlessedBy { get; init; }
+
+    /// <summary>
+    ///     If populated, the minutes the server blessing has left.
+    /// </summary>
+    [JsonPropertyName("blessed_minutes")]
+    public int? BlessedMinutes { get; init; }
+
+    /// <summary>
+    ///     If populated, the duels running on this server, keyed by duel id.
+    /// </summary>
+    [JsonPropertyName("duels")]
+    public IReadOnlyDictionary<string, DuelInfo>? Duels { get; init; }
+
+    /// <summary>
+    ///     If populated, the minutes a hardcore server's event has left.
+    /// </summary>
+    [JsonPropertyName("minutes")]
+    public int? Minutes { get; init; }
+
+    /// <summary>
+    ///     If populated, a hardcore server's first-to-achieve awards: the name of the character who earned each, or null while
+    ///     it is unclaimed.
+    /// </summary>
+    [JsonPropertyName("rewards")]
+    public IReadOnlyDictionary<string, string?>? Rewards { get; init; }
+
     public bool EggHunt { get; init; }
 
     /// <summary>
@@ -42,7 +73,7 @@ public record EventAndBossInfo
     public bool Valentines { get; init; }
 
     /// <summary>
-    ///     If populated, the Witch's Cipher round. Also a key on <see cref="BossInfo" />, like every object-valued field.
+    ///     If populated, the Witch's Cipher round.
     /// </summary>
     [JsonPropertyName("witchcipher")]
     public WitchCipherRound? WitchCipher { get; init; }
@@ -51,12 +82,12 @@ public record EventAndBossInfo
     ///     Contains information about bosses on this server.
     /// </summary>
     /// <remarks>
-    ///     Every object-valued field of the snapshot lands here, so <c>schedule</c>, <c>duels</c>, <c>event_flags</c> and
-    ///     <c>event_ends</c> are keys too. Filter
-    ///     against <c>GameData.Events</c> to keep only the ones that are events.
+    ///     Every object-valued key lands here except the ones with a property of their own: <c>schedule</c>,
+    ///     <c>event_flags</c>, <c>event_ends</c>, <c>witchcipher</c>, <c>duels</c> and <c>rewards</c>. Timed specials, the
+    ///     graveyard and A/B tests are keys too, so filter against <c>GameData.Events</c> to keep only the events.
     /// </remarks>
     [JsonIgnore]
-    public IReadOnlyDictionary<string, BossInfo> BossInfo { get; } = new Dictionary<string, BossInfo>();
+    public IReadOnlyDictionary<string, BossInfo> BossInfo { get; init; } = new Dictionary<string, BossInfo>();
 
     /// <summary>
     ///     Builds the <c>G.events</c> keys of the seasonal events running on this server.

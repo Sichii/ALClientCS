@@ -634,7 +634,278 @@ public enum GameResponseType
 
     /// <summary>A donation too small to be accepted.</summary>
     [EnumMember(Value = "donate_low")]
-    DonateLow
+    DonateLow,
+
+    //every code the server sends that the members above lack, appended for the same ordinal reason as ALSocketMessageType.Pm
+    [EnumMember(Value = "add_item")]
+    AddItem,
+
+    [EnumMember(Value = "already_dueling")]
+    AlreadyDueling,
+
+    [EnumMember(Value = "bank_new_pack_failed")]
+    BankNewPackFailed,
+
+    [EnumMember(Value = "bank_store")]
+    BankStore,
+
+    [EnumMember(Value = "bank_unavailable")]
+    BankUnavailable,
+
+    [EnumMember(Value = "bank_withdraw")]
+    BankWithdraw,
+
+    [EnumMember(Value = "bless_result")]
+    BlessResult,
+
+    Blessed,
+
+    [EnumMember(Value = "blessed_fail")]
+    BlessedFail,
+
+    [EnumMember(Value = "buyer_gold")]
+    BuyerGold,
+
+    [EnumMember(Value = "buyer_gone")]
+    BuyerGone,
+
+    Cant,
+
+    [EnumMember(Value = "cant_consume")]
+    CantConsume,
+
+    [EnumMember(Value = "cant_join")]
+    CantJoin,
+
+    [EnumMember(Value = "cant_kick")]
+    CantKick,
+
+    [EnumMember(Value = "cant_space")]
+    CantSpace,
+
+    [EnumMember(Value = "cave_rescuer")]
+    CaveRescuer,
+
+    [EnumMember(Value = "challenge_accepted")]
+    ChallengeAccepted,
+
+    [EnumMember(Value = "challenge_expired")]
+    ChallengeExpired,
+
+    [EnumMember(Value = "challenge_received")]
+    ChallengeReceived,
+
+    [EnumMember(Value = "challenge_sent")]
+    ChallengeSent,
+
+    [EnumMember(Value = "charm_failed")]
+    CharmFailed,
+
+    [EnumMember(Value = "chat_slowdown")]
+    ChatSlowdown,
+
+    [EnumMember(Value = "craft_atleast2")]
+    CraftAtleast2,
+
+    Cruise,
+
+    [EnumMember(Value = "dash_failed")]
+    DashFailed,
+
+    Destroyed,
+
+    [EnumMember(Value = "dont_have_enough")]
+    DontHaveEnough,
+
+    [EnumMember(Value = "duel_expired")]
+    DuelExpired,
+
+    [EnumMember(Value = "duel_started")]
+    DuelStarted,
+
+    Error,
+
+    [EnumMember(Value = "friend_already")]
+    FriendAlready,
+
+    [EnumMember(Value = "friend_complete")]
+    FriendComplete,
+
+    [EnumMember(Value = "friend_expired")]
+    FriendExpired,
+
+    [EnumMember(Value = "friend_failed")]
+    FriendFailed,
+
+    [EnumMember(Value = "friend_rleft")]
+    FriendRleft,
+
+    [EnumMember(Value = "friend_rsent")]
+    FriendRsent,
+
+    Giveaway,
+
+    [EnumMember(Value = "giveaway_join")]
+    GiveawayJoin,
+
+    [EnumMember(Value = "got_picked")]
+    GotPicked,
+
+    Hmm,
+
+    [EnumMember(Value = "join_too_late")]
+    JoinTooLate,
+
+    [EnumMember(Value = "mail_received")]
+    MailReceived,
+
+    [EnumMember(Value = "mail_sending")]
+    MailSending,
+
+    [EnumMember(Value = "merge_complete")]
+    MergeComplete,
+
+    [EnumMember(Value = "merge_mismatch")]
+    MergeMismatch,
+
+    Monsterhunt,
+
+    Muted,
+
+    [EnumMember(Value = "need_auth")]
+    NeedAuth,
+
+    [EnumMember(Value = "no_merchants")]
+    NoMerchants,
+
+    [EnumMember(Value = "not_connected")]
+    NotConnected,
+
+    [EnumMember(Value = "not_enough")]
+    NotEnough,
+
+    [EnumMember(Value = "not_enough_gold")]
+    NotEnoughGold,
+
+    [EnumMember(Value = "not_in_a_party")]
+    NotInAParty,
+
+    [EnumMember(Value = "not_in_this_server")]
+    NotInThisServer,
+
+    [EnumMember(Value = "not_your_duel")]
+    NotYourDuel,
+
+    [EnumMember(Value = "pick_failed")]
+    PickFailed,
+
+    Picked,
+
+    [EnumMember(Value = "poker_broke")]
+    PokerBroke,
+
+    [EnumMember(Value = "poker_buyin")]
+    PokerBuyin,
+
+    [EnumMember(Value = "poker_far")]
+    PokerFar,
+
+    [EnumMember(Value = "poker_full")]
+    PokerFull,
+
+    [EnumMember(Value = "poker_in_hand")]
+    PokerInHand,
+
+    [EnumMember(Value = "poker_invalid_action")]
+    PokerInvalidAction,
+
+    [EnumMember(Value = "poker_not_seated")]
+    PokerNotSeated,
+
+    [EnumMember(Value = "poker_not_your_turn")]
+    PokerNotYourTurn,
+
+    [EnumMember(Value = "poker_saving")]
+    PokerSaving,
+
+    [EnumMember(Value = "poker_seat_taken")]
+    PokerSeatTaken,
+
+    [EnumMember(Value = "poker_seated")]
+    PokerSeated,
+
+    [EnumMember(Value = "poker_stool_far")]
+    PokerStoolFar,
+
+    [EnumMember(Value = "poker_unavailable")]
+    PokerUnavailable,
+
+    [EnumMember(Value = "reward_already")]
+    RewardAlready,
+
+    [EnumMember(Value = "reward_notverified")]
+    RewardNotverified,
+
+    [EnumMember(Value = "reward_received")]
+    RewardReceived,
+
+    [EnumMember(Value = "reward_unavailable")]
+    RewardUnavailable,
+
+    [EnumMember(Value = "safety_check")]
+    SafetyCheck,
+
+    [EnumMember(Value = "shell_purchase_complete")]
+    ShellPurchaseComplete,
+
+    [EnumMember(Value = "shell_purchase_failed")]
+    ShellPurchaseFailed,
+
+    [EnumMember(Value = "slots_spinning")]
+    SlotsSpinning,
+
+    Sneaky,
+
+    [EnumMember(Value = "target_lock")]
+    TargetLock,
+
+    [EnumMember(Value = "tarot_exists")]
+    TarotExists,
+
+    [EnumMember(Value = "tavern_closing")]
+    TavernClosing,
+
+    [EnumMember(Value = "tavern_too_many_bets")]
+    TavernTooManyBets,
+
+    Temporalsurge,
+
+    [EnumMember(Value = "temporalsurge_none")]
+    TemporalsurgeNone,
+
+    [EnumMember(Value = "title_not_unlocked")]
+    TitleNotUnlocked,
+
+    [EnumMember(Value = "transport_cant_dampened")]
+    TransportCantDampened,
+
+    [EnumMember(Value = "transport_cant_locked")]
+    TransportCantLocked,
+
+    [EnumMember(Value = "transport_cant_protection")]
+    TransportCantProtection,
+
+    [EnumMember(Value = "unfriend_complete")]
+    UnfriendComplete,
+
+    [EnumMember(Value = "unfriend_failed")]
+    UnfriendFailed,
+
+    [EnumMember(Value = "wheel_side")]
+    WheelSide,
+
+    [EnumMember(Value = "wheel_spinning")]
+    WheelSpinning
 }
 
 [StjJson.JsonConverter(typeof(StjConverters.TolerantStringEnumConverterFactory))]
@@ -759,7 +1030,61 @@ public enum ALSocketMessageType
     /// </summary>
 
     //appended for the same ordinal reason as Pm
-    Cave
+    Cave,
+
+    //every other event the server sends a logged-in character, appended for the same ordinal reason
+    [EnumMember(Value = "achievement_success")]
+    AchievementSuccess,
+
+    Bet,
+
+    Blocker,
+
+    CcReport,
+
+    Citizen,
+
+    Duel,
+
+    Emote,
+
+    Friend,
+
+    [EnumMember(Value = "game_chat")]
+    GameChat,
+
+    [EnumMember(Value = "hardcore_info")]
+    HardcoreInfo,
+
+    Light,
+
+    [EnumMember(Value = "map_info")]
+    MapInfo,
+
+    [EnumMember(Value = "merrit_gift")]
+    MerritGift,
+
+    [EnumMember(Value = "merrit_status")]
+    MerritStatus,
+
+    Notice,
+
+    Online,
+
+    [EnumMember(Value = "partym")]
+    PartyChat,
+
+    Poke,
+
+    Poker,
+
+    [EnumMember(Value = "pvp_list")]
+    PvpList,
+
+    Reloaded,
+
+    [EnumMember(Value = "server_message")]
+    ServerMessage
 }
 
 [StjJson.JsonConverter(typeof(StjConverters.TolerantStringEnumConverterFactory))]
@@ -884,4 +1209,4 @@ public enum ALSocketEmitType
 
     [EnumMember(Value = "trade_swap")]
     TradeSwap
-}
+}

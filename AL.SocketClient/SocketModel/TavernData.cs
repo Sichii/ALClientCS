@@ -69,4 +69,70 @@ public sealed record TavernData
     /// </summary>
     [JsonPropertyName("type")]
     public string? Type { get; init; }
+
+    /// <summary>
+    ///     The id of a roulette bet, on the receipt the server sends the bettor.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string? Id { get; init; }
+
+    /// <summary>
+    ///     The pocket or colour a roulette bet is placed on, as sent.
+    /// </summary>
+    [JsonPropertyName("odds")]
+    public string? Odds { get; init; }
+
+    /// <summary>
+    ///     The socket id of the bettor, on a roulette bet receipt.
+    /// </summary>
+    [JsonPropertyName("pid")]
+    public string? Pid { get; init; }
+
+    /// <summary>The state of a bet, <c>bet</c> on a receipt.</summary>
+    [JsonPropertyName("state")]
+    public string? State { get; init; }
+
+    /// <summary>The game an info request asked about.</summary>
+    [JsonPropertyName("game")]
+    public string? Game { get; init; }
+
+    /// <summary>The side a wheel bet was placed on.</summary>
+    [JsonPropertyName("side")]
+    public string? Side { get; init; }
+
+    /// <summary>
+    ///     The side the wheel slice belongs to, on a settled spin.
+    /// </summary>
+    [JsonPropertyName("result")]
+    public string? Result { get; init; }
+
+    /// <summary>
+    ///     The color of the wheel slice the pointer stopped on.
+    /// </summary>
+    [JsonPropertyName("slice")]
+    public string? Slice { get; init; }
+
+    /// <summary>
+    ///     The index of the wheel slice the pointer stopped on.
+    /// </summary>
+    [JsonPropertyName("index")]
+    public int? Index { get; init; }
+
+    /// <summary>
+    ///     The gold a settled wheel spin or slots pull paid out.
+    /// </summary>
+    [JsonPropertyName("payout")]
+    public long? Payout { get; init; }
+
+    /// <summary>The reel positions a slots pull stopped on.</summary>
+    [JsonPropertyName("stops")]
+    public int[]? Stops { get; init; }
+
+    /// <summary>The symbols a slots pull stopped on.</summary>
+    [JsonPropertyName("symbols")]
+    public string[]? Symbols { get; init; }
+
+    /// <summary>The gross prize of a slots pull.</summary>
+    [JsonPropertyName("prize")]
+    public long? Prize { get; init; }
 }

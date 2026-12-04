@@ -43,6 +43,9 @@ public static class MonsterExtensions
         //the server never sends range, so without this every monster reads a reach of zero
         monster.BackfillSoftDefault(EntityUpdateField.Range, def.Range);
 
+        //the server toggles 1hp live and omits it when it equals the definition, so an absent flag is back at its def
+        monster.BackfillSoftDefault(EntityUpdateField.OneHP, def._1hp ? 1f : 0f);
+
         //the server sends level only when above 1, so an absent level means 1, not the int default 0
         monster.BackfillSoftDefault(EntityUpdateField.Level, 1);
     }
@@ -81,4 +84,4 @@ public static class MonsterExtensions
                ?? monster.GetData()
                          .Cooperative;
     }
-}
+}

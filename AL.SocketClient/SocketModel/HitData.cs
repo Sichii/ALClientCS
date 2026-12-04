@@ -23,12 +23,6 @@ public sealed record HitData
     public bool? AOE { get; init; }
 
     /// <summary>
-    ///     GUI related. If populated, name of the animation played for this hit.
-    /// </summary>
-    [JsonPropertyName("anim")]
-    public string? Animation { get; init; }
-
-    /// <summary>
     ///     TODO: Unsure, I see it a lot for heal projectiles when the target moves a long distance away from their initial
     ///     location (so they avoided the projectile?), but the target still gets healed.
     /// </summary>
@@ -72,10 +66,12 @@ public sealed record HitData
     public float? Heal { get; init; }
 
     /// <summary>
-    ///     The ID of the entity that dealt the hit, not an identifier for the hit itself.
+    ///     The ID of the entity that dealt the hit, not an identifier for the hit itself. Null on a hit with no attacker.
+    ///     <br />
+    ///     On a burn tick it holds the burner's name, not an entity id.
     /// </summary>
     [JsonPropertyName("hid")]
-    public string HitId { get; init; } = null!;
+    public string? HitId { get; init; }
 
     /// <summary>The ID of the entity that got hit.</summary>
     public string Id { get; init; } = null!;
@@ -145,8 +141,10 @@ public sealed record HitData
     /// </summary>
     public bool Sneak { get; init; }
 
-    /// <summary>The source of this hit. Generally a skill name.</summary>
-    public string Source { get; init; } = null!;
+    /// <summary>
+    ///     The source of this hit. Generally a skill name. Null on a reflect hit.
+    /// </summary>
+    public string? Source { get; init; }
 
     /// <summary>
     ///     Whether or not this hit was splash damage from an attack aimed at another entity.
@@ -159,11 +157,6 @@ public sealed record HitData
     public string[]? Stacked { get; init; }
 
     /// <summary>
-    ///     Whether or not the target was stunned by this hit.
-    /// </summary>
-    public bool Stun { get; init; }
-
-    /// <summary>
     ///     If populated, the x coordinate the shot that landed this hit was aimed at. Sent on an avoided hit alone, where the
     ///     target outran the projectile and the blow landed on open ground.
     /// </summary>
@@ -173,4 +166,47 @@ public sealed record HitData
     ///     If populated, the y coordinate the shot that landed this hit was aimed at, paired with <see cref="X" />.
     /// </summary>
     public float? Y { get; init; }
+
+    /// <summary>
+    ///     Whether the hit landed on a target the attacker did not aim at, such as an ally caught in a cleave.
+    /// </summary>
+    public bool Unintentional { get; init; }
+
+    /// <summary>
+    ///     Whether this hit froze the target solid with deep freeze.
+    /// </summary>
+    [JsonPropertyName("deepfreeze")]
+    public bool DeepFreeze { get; init; }
+
+    /// <summary>
+    ///     Whether this hit was a purify, which strips the target's conditions.
+    /// </summary>
+    public bool Purify { get; init; }
+
+    /// <summary>
+    ///     If populated, the proc that added to this hit, such as <c>sugarrush</c>.
+    /// </summary>
+    public string? Trigger { get; init; }
+
+    /// <summary>
+    ///     If populated, the name of the paladin whose oath took part of this hit's damage.
+    /// </summary>
+    public string? Guardian { get; init; }
+
+    /// <summary>
+    ///     If populated, the damage a guardian's oath redirected off the target.
+    /// </summary>
+    public float? Redirected { get; init; }
+
+    /// <summary>
+    ///     If populated, the mana the guardian recovered from the redirected damage.
+    /// </summary>
+    [JsonPropertyName("guardian_mp")]
+    public float? GuardianMP { get; init; }
+
+    /// <summary>
+    ///     If populated, the mana a shield restored to the target from this hit.
+    /// </summary>
+    [JsonPropertyName("mp_restored")]
+    public float? MPRestored { get; init; }
 }

@@ -111,6 +111,48 @@ public class Player : EntityBase, ISimplePlayer, IEquatable<Player>, IJsonOnDese
     [JsonInclude]
     public IReadOnlyDictionary<Slot, SlotItem?> Slots { get; protected set; } = new Dictionary<Slot, SlotItem?>();
 
+    /// <summary>
+    ///     If populated, the NPC's <c>allow</c> flag from its game data.
+    /// </summary>
+    [JsonInclude]
+    public bool? Allow { get; protected set; }
+
+    /// <summary>
+    ///     If populated, the direction an NPC faces, as its map placement gives it.
+    /// </summary>
+    [JsonInclude]
+    public int? Direction { get; protected set; }
+
+    /// <summary>
+    ///     If populated, an NPC's display name. A player's name is its <see cref="EntityBase.Id" />.
+    /// </summary>
+    [JsonPropertyName("name")]
+    [JsonInclude]
+    public string? DisplayName { get; protected set; }
+
+    /// <summary>
+    ///     If populated, the name of the guild the player belongs to.
+    /// </summary>
+    [JsonInclude]
+    public string? Guild { get; protected set; }
+
+    /// <summary>The player's heal stat: the power of its heals.</summary>
+    [JsonInclude]
+    public float Heal { get; protected set; }
+
+    /// <summary>
+    ///     Bumped each time an NPC is moved to a new position, so a client can tell a fresh placement from the same one.
+    /// </summary>
+    [JsonPropertyName("position_id")]
+    [JsonInclude]
+    public int PositionId { get; protected set; }
+
+    /// <summary>
+    ///     If populated, the player's role. A game master is <c>gm</c>.
+    /// </summary>
+    [JsonInclude]
+    public string? Role { get; protected set; }
+
     /// <summary>The type of stand this player is using.</summary>
     [JsonInclude]
     public Stand Stand { get; protected set; }
@@ -161,9 +203,14 @@ public class Player : EntityBase, ISimplePlayer, IEquatable<Player>, IJsonOnDese
         if (Id != other.Id)
             throw new InvalidOperationException($"Attempting to update player with ID: {Id}, with data for entity with ID: {other.Id}");
 
+        Allow = other.Allow;
         Channeling = other.Channeling;
         Cosmetics = other.Cosmetics;
+        Direction = other.Direction;
+        DisplayName = other.DisplayName;
+        PositionId = other.PositionId;
         QueuedActions = other.QueuedActions;
+        RIP = other.RIP;
         Skin = other.Skin;
 
         if (!IsNPC)
@@ -176,11 +223,13 @@ public class Player : EntityBase, ISimplePlayer, IEquatable<Player>, IJsonOnDese
 
             Age = other.Age;
             Code = other.Code;
+            Guild = other.Guild;
+            Heal = other.Heal;
 
             //the server restates the whole player each time, so an absent leader means the party ended
             PartyLeader = other.PartyLeader;
             PDPS = other.PDPS;
-            RIP = other.RIP;
+            Role = other.Role;
             Slots = other.Slots;
             Stand = other.Stand;
             Team = other.Team;

@@ -1,8 +1,10 @@
 #region
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AL.APIClient.Model;
 using AL.Core.Definitions;
+using AL.Core.Helpers;
 using AL.Core.Json.Attributes;
 using AL.Core.Json.Interfaces;
 using AL.SocketClient.Definitions;
@@ -71,12 +73,6 @@ public sealed record GameResponseData : IOptionalObject
     /// </summary>
     [JsonPropertyName("dist")]
     public float Distance { get; init; }
-
-    /// <summary>
-    ///     The duration of the condition being applied, in milliseconds.
-    /// </summary>
-    [JsonPropertyName("duration")]
-    public float Duration { get; init; }
 
     /// <summary>
     ///     On a correlated tavern info reply, the percentage of a win's profit the house keeps (<see cref="TavernData.Edge" />
@@ -239,12 +235,6 @@ public sealed record GameResponseData : IOptionalObject
     public long Payout { get; init; }
 
     /// <summary>
-    ///     The projectile ids of a multi-target skill, one per target, in the same order as <see cref="Targets" />.
-    /// </summary>
-    [JsonPropertyName("pids")]
-    public string[]? Pids { get; init; }
-
-    /// <summary>
     ///     Extra information about the response. Often the name of a skill or action.
     /// </summary>
     public string? Place { get; init; }
@@ -253,7 +243,10 @@ public sealed record GameResponseData : IOptionalObject
     [JsonPropertyName("q")]
     public int Quantity { get; init; } = 1;
 
-    /// <summary>The reason you are unable to enter the bank.</summary>
+    /// <summary>
+    ///     Why the operation was refused: the bank entry refusal, a cave entry error, or the code a <c>data</c> response
+    ///     hides.
+    /// </summary>
     public string? Reason { get; init; }
 
     /// <summary>
@@ -263,17 +256,36 @@ public sealed record GameResponseData : IOptionalObject
     [JsonPropertyName("request_id")]
     public string? RequestId { get; init; }
 
-    /// <summary>The type of the response.</summary>
+    /// <summary>
+    ///     The type of the response. A refusal (<see cref="Failed" />) whose <c>response</c> is <c>data</c> or missing carries
+    ///     its real code in <see cref="Reason" /> (a failed transport, interaction or cave entry), and that code is returned
+    ///     when it names a <see cref="GameResponseType" />. A reason on any other frame is only text.
+    /// </summary>
     [JsonPropertyName("response")]
-    public GameResponseType ResponseType { get; init; }
+    public GameResponseType ResponseType
+    {
+        get
+            => field is GameResponseType.Data or GameResponseType.Unknown && Failed && TryGetReasonType(out var reasonType)
+                ? reasonType
+                : field;
+
+        init;
+    }
 
     /// <summary>The name of the skill the cooldown is for.</summary>
     [JsonPropertyName("skill")]
     public string? SkillName { get; init; }
 
-    /// <summary>The slot the bought item went into.</summary>
+    /// <summary>
+    ///     The raw <c>num</c>: an inventory slot on most responses, but the fractional number a dice bet was placed on on a
+    ///     dice settlement.
+    /// </summary>
     [JsonPropertyName("num")]
-    public int SlotNum { get; init; }
+    public double Num { get; init; }
+
+    /// <summary>The slot the bought item went into.</summary>
+    [JsonIgnore]
+    public int SlotNum => (int)Num;
 
     /// <summary>
     ///     Whether this frame is a replay of an already-settled operation. A stale frame must not complete an await.
@@ -306,12 +318,6 @@ public sealed record GameResponseData : IOptionalObject
     public string? TargetId { get; init; }
 
     /// <summary>
-    ///     The ids of the entities a multi-target skill actually hit.
-    /// </summary>
-    [JsonPropertyName("targets")]
-    public string[]? Targets { get; init; }
-
-    /// <summary>
     ///     The account's standing with the daily dungeon, on the reply to a cave info request.
     /// </summary>
     [JsonPropertyName("visit")]
@@ -328,5 +334,305 @@ public sealed record GameResponseData : IOptionalObject
     ///     The amount of XP lost from being defeated by a monster.
     /// </summary>
     [JsonPropertyName("xp")]
-    public int XPLost { get; init; }
+    public long XPLost { get; init; }
+
+    /// <summary>
+    ///     The projectile ids of a multi-target skill, one per target, in the same order as <see cref="Targets" />.
+    /// </summary>
+    [JsonPropertyName("pids")]
+    public string[]? Pids { get; init; }
+
+    /// <summary>
+    ///     The ids of the entities a multi-target skill actually hit.
+    /// </summary>
+    [JsonPropertyName("targets")]
+    public string[]? Targets { get; init; }
+
+    /// <summary>
+    ///     The bank operation a bank response settled: <c>deposit</c>, <c>withdraw</c> or <c>swap</c>.
+    /// </summary>
+    [JsonPropertyName("operation")]
+    public string? Operation { get; init; }
+
+    /// <summary>
+    ///     The direction of a bank item swap: <c>store</c>, <c>retrieve</c> or <c>swap</c>.
+    /// </summary>
+    [JsonPropertyName("bank_action")]
+    public string? BankAction { get; init; }
+
+    /// <summary>
+    ///     Whether the response only previews the chance of an upgrade or compound.
+    /// </summary>
+    [JsonPropertyName("calculate")]
+    public bool Calculate { get; init; }
+
+    /// <summary>The name of the scroll used.</summary>
+    [JsonPropertyName("scroll")]
+    public string? Scroll { get; init; }
+
+    /// <summary>The name of the offering used.</summary>
+    [JsonPropertyName("offering")]
+    public string? Offering { get; init; }
+
+    /// <summary>The grace an offering would add to the item.</summary>
+    [JsonPropertyName("grace_added")]
+    public float GraceAdded { get; init; }
+
+    /// <summary>
+    ///     The number a dice roll landed on, on a correlated dice settlement.
+    /// </summary>
+    [JsonPropertyName("roll")]
+    public float? Roll { get; init; }
+
+    /// <summary>
+    ///     The direction of a dice bet, <c>up</c> or <c>down</c>.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string? Direction { get; init; }
+
+    /// <summary>The gold staked on a settled wager.</summary>
+    [JsonPropertyName("wager")]
+    public long Wager { get; init; }
+
+    /// <summary>The side a wheel bet was placed on.</summary>
+    [JsonPropertyName("side")]
+    public string? Side { get; init; }
+
+    /// <summary>
+    ///     The color of the wheel slice the pointer stopped on.
+    /// </summary>
+    [JsonPropertyName("slice")]
+    public string? Slice { get; init; }
+
+    /// <summary>
+    ///     The side the wheel slice belongs to, which is the winning side.
+    /// </summary>
+    [JsonPropertyName("result")]
+    public string? Result { get; init; }
+
+    /// <summary>The symbols the slot reels stopped on.</summary>
+    [JsonPropertyName("symbols")]
+    public string[]? Symbols { get; init; }
+
+    /// <summary>
+    ///     The gross prize of a settled slots pull, before the house's cut.
+    /// </summary>
+    [JsonPropertyName("prize")]
+    public long Prize { get; init; }
+
+    /// <summary>
+    ///     The gold a tavern closing handed back on a refused wager.
+    /// </summary>
+    [JsonPropertyName("refund")]
+    public long Refund { get; init; }
+
+    /// <summary>The house's cut of a settled win.</summary>
+    [JsonPropertyName("cut")]
+    public long Cut { get; init; }
+
+    /// <summary>The tavern game a gold charge was for.</summary>
+    [JsonPropertyName("game")]
+    public string? Game { get; init; }
+
+    /// <summary>
+    ///     The kind of interaction a correlated interaction reply answers.
+    /// </summary>
+    [JsonPropertyName("interaction")]
+    public string? Interaction { get; init; }
+
+    /// <summary>The cave run state, on a cave interaction reply.</summary>
+    [JsonPropertyName("state")]
+    public CaveState? State { get; init; }
+
+    /// <summary>Whether a cave exit succeeded.</summary>
+    [JsonPropertyName("exited")]
+    public bool Exited { get; init; }
+
+    /// <summary>
+    ///     The id of the cave run a cave entry opened or resumed.
+    /// </summary>
+    [JsonPropertyName("run")]
+    public string? Run { get; init; }
+
+    /// <summary>
+    ///     When the cave run entered ends, in UTC unix milliseconds.
+    /// </summary>
+    [JsonPropertyName("expires")]
+    public long? Expires { get; init; }
+
+    /// <summary>
+    ///     Whether a cave entry resumed a run already in progress.
+    /// </summary>
+    [JsonPropertyName("resumed")]
+    public bool Resumed { get; init; }
+
+    /// <summary>
+    ///     The correlation token of the secondhands listing a trade request named, echoed back.
+    /// </summary>
+    [JsonPropertyName("rid")]
+    public string? ListingId { get; init; }
+
+    /// <summary>The title now set on an inventory item.</summary>
+    [JsonPropertyName("title")]
+    public string? Title { get; init; }
+
+    /// <summary>Whether a title change altered the item's title.</summary>
+    [JsonPropertyName("changed")]
+    public bool Changed { get; init; }
+
+    /// <summary>The multiplier a donation earned on xp.</summary>
+    [JsonPropertyName("xprate")]
+    public float XPRate { get; init; }
+
+    /// <summary>The characters a code message reached.</summary>
+    [JsonPropertyName("receivers")]
+    public string[]? Receivers { get; init; }
+
+    /// <summary>
+    ///     The same-account characters a code message reached.
+    /// </summary>
+    [JsonPropertyName("locals")]
+    public string[]? Locals { get; init; }
+
+    /// <summary>The item a <c>use</c> consumed.</summary>
+    [JsonPropertyName("used")]
+    public string? Used { get; init; }
+
+    /// <summary>
+    ///     How many respawns a temporal surge sped up, or how many mails arrived.
+    /// </summary>
+    [JsonPropertyName("count")]
+    public int Count { get; init; }
+
+    /// <summary>The respawn times a temporal surge moved up.</summary>
+    [JsonPropertyName("times")]
+    public double[]? Times { get; init; }
+
+    /// <summary>The speed a cruise was set to.</summary>
+    [JsonPropertyName("speed")]
+    public float? Speed { get; init; }
+
+    /// <summary>
+    ///     Whether the refusal is because the character is sick as a goblin.
+    /// </summary>
+    [JsonPropertyName("goblin")]
+    public bool Goblin { get; init; }
+
+    /// <summary>
+    ///     The sender of an item or cosmetic, the source slot of an inventory move, or the caster of a skill that was
+    ///     resisted.
+    /// </summary>
+    [JsonPropertyName("from")]
+    public string? From { get; init; }
+
+    /// <summary>
+    ///     The destination slot of an inventory move, or the target of a resisted skill.
+    /// </summary>
+    [JsonPropertyName("to")]
+    public string? To { get; init; }
+
+    /// <summary>
+    ///     The trade slot or equipment slot a response concerns.
+    /// </summary>
+    [JsonPropertyName("slot")]
+    public string? Slot { get; init; }
+
+    /// <summary>The cosmetic sent or received.</summary>
+    [JsonPropertyName("cx")]
+    public string? Cosmetic { get; init; }
+
+    /// <summary>The character who challenged to a duel.</summary>
+    [JsonPropertyName("challenger")]
+    public string? Challenger { get; init; }
+
+    /// <summary>The character a duel is against.</summary>
+    [JsonPropertyName("vs")]
+    public string? Versus { get; init; }
+
+    /// <summary>What a swap or mail response received.</summary>
+    [JsonPropertyName("received")]
+    public JsonNode? Received { get; init; }
+
+    /// <summary>
+    ///     The quantity a purchase or deposit asked for, echoed from the emit.
+    /// </summary>
+    [JsonPropertyName("quantity")]
+    public int? RequestedQuantity { get; init; }
+
+    /// <summary>Whether a monster hunt was started.</summary>
+    [JsonPropertyName("started")]
+    public bool Started { get; init; }
+
+    /// <summary>The smallest amount a poker buy-in accepts.</summary>
+    [JsonPropertyName("min")]
+    public long? Min { get; init; }
+
+    /// <summary>
+    ///     The name of the entity that attacked, on an attack response.
+    /// </summary>
+    [JsonPropertyName("attacker")]
+    public string? Attacker { get; init; }
+
+    /// <summary>
+    ///     The id of the entity targeted, on an attack or skill response.
+    /// </summary>
+    [JsonPropertyName("target")]
+    public string? Target { get; init; }
+
+    /// <summary>The skill or attack type, on an attack response.</summary>
+    [JsonPropertyName("type")]
+    public string? Type { get; init; }
+
+    /// <summary>The skill that produced the attack.</summary>
+    [JsonPropertyName("source")]
+    public string? Source { get; init; }
+
+    /// <summary>The target's x position, on an attack response.</summary>
+    [JsonPropertyName("x")]
+    public float? X { get; init; }
+
+    /// <summary>The target's y position, on an attack response.</summary>
+    [JsonPropertyName("y")]
+    public float? Y { get; init; }
+
+    /// <summary>The milliseconds until the projectile lands.</summary>
+    [JsonPropertyName("eta")]
+    public float? ETA { get; init; }
+
+    /// <summary>
+    ///     The target's map change count, on an attack response.
+    /// </summary>
+    [JsonPropertyName("m")]
+    public float? M { get; init; }
+
+    /// <summary>The projectile id of an attack.</summary>
+    [JsonPropertyName("pid")]
+    public string? ProjectileId { get; init; }
+
+    /// <summary>The projectile an attack fired.</summary>
+    [JsonPropertyName("projectile")]
+    public string? Projectile { get; init; }
+
+    /// <summary>The damage of an attack.</summary>
+    [JsonPropertyName("damage")]
+    public float? Damage { get; init; }
+
+    /// <summary>The healing of an attack.</summary>
+    [JsonPropertyName("heal")]
+    public float? Heal { get; init; }
+
+    /// <summary>Whether the attack was a positive one.</summary>
+    [JsonPropertyName("positive")]
+    public bool Positive { get; init; }
+
+    /// <summary>The conditions an attack applies.</summary>
+    [JsonPropertyName("conditions")]
+    public string[]? Conditions { get; init; }
+
+    private bool TryGetReasonType(out GameResponseType reasonType)
+    {
+        reasonType = GameResponseType.Unknown;
+
+        return !string.IsNullOrEmpty(Reason) && EnumHelper.TryParse(Reason, out reasonType) && (reasonType != GameResponseType.Unknown);
+    }
 }

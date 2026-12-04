@@ -80,9 +80,7 @@ non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.BossInfo	MaxHP	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	AggroTargets	targets
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	Anniversary	anniversary
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	Bank	user
-non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	Cache	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	Cash	cash
-non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	Code	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	CodeCost	cc
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	Courage	courage
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	EmptySlots	esize
@@ -106,6 +104,7 @@ non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Character	XPMul
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	ABS	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	Angle	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	Conditions	s
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	ContinuousId	cid
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	Focus	focus
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	GoingX	going_x
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	GoingY	going_y
@@ -120,20 +119,29 @@ non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	Targ
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	X	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.EntityBase	Y	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Monster	Cave	cave
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Monster	Cosmetics	cx
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Monster	OneHP	1hp
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Monster	Slots	slots
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	AFK	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Age	
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Allow	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Channeling	c
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Class	ctype
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Code	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Controller	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Cosmetics	cx
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Direction	
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	DisplayName	name
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Guild	
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Heal	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	NPCName	npc
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Owner	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	PDPS	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	PartyLeader	party
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	PositionId	position_id
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	QueuedActions	q
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	RIP	
+non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Role	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Skin	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Slots	
 non-public-setter	instance	AL.SocketClient	AL.SocketClient.Model.Player	Stand	

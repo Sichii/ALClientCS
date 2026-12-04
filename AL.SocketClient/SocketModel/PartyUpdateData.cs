@@ -1,4 +1,5 @@
 #region
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AL.SocketClient.Model;
 using StjConverters = AL.Core.Json.SystemTextJson;
@@ -35,4 +36,16 @@ public sealed record PartyUpdateData
     ///     If populated, describes what caused this party update.
     /// </summary>
     public string? Message { get; init; }
+
+    /// <summary>
+    ///     If populated, the id of the phrase in the server's language catalog that <see cref="Message" /> was built from.
+    /// </summary>
+    [JsonPropertyName("phrase")]
+    public string? Phrase { get; init; }
+
+    /// <summary>
+    ///     If populated, the values the phrase is filled with.
+    /// </summary>
+    [JsonPropertyName("phrase_args")]
+    public JsonObject? PhraseArgs { get; init; }
 }

@@ -23,7 +23,8 @@ public sealed record CaveData
     public CaveCue? Cue { get; init; }
 
     /// <summary>
-    ///     The run state after this change. Absent on an "ended" frame, or carrying the final state.
+    ///     The run state after this change. Null on an "ended" frame whose run is already gone, and the final state
+    ///     otherwise.
     /// </summary>
     [JsonPropertyName("state")]
     public CaveState? State { get; init; }
@@ -33,6 +34,12 @@ public sealed record CaveData
     /// </summary>
     [JsonPropertyName("type")]
     public string Type { get; init; } = null!;
+
+    /// <summary>
+    ///     If populated, why the run ended, on an "ended" frame.
+    /// </summary>
+    [JsonPropertyName("reason")]
+    public string? Reason { get; init; }
 
     /// <summary>
     ///     Whether this frame ends the run for this character: the visit is over, or the character left.

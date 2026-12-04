@@ -1,4 +1,5 @@
 #region
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 #endregion
 
@@ -41,4 +42,16 @@ public sealed record ChatLogData
     ///     The display name of the speaker - a character name for player chat, an NPC or monster name otherwise.
     /// </summary>
     public string Owner { get; init; } = null!;
+
+    /// <summary>
+    ///     If populated, the id of the phrase in the server's language catalog that <see cref="Message" /> was built from.
+    /// </summary>
+    [JsonPropertyName("phrase")]
+    public string? Phrase { get; init; }
+
+    /// <summary>
+    ///     If populated, the values the phrase is filled with.
+    /// </summary>
+    [JsonPropertyName("phrase_args")]
+    public JsonObject? PhraseArgs { get; init; }
 }

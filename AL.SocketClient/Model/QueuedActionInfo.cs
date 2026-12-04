@@ -25,4 +25,14 @@ public sealed record QueuedActionInfo
     ///     This object holds information about when it will finish.
     /// </summary>
     public QueuedAction? Upgrade { get; init; }
-}
+
+    /// <summary>
+    ///     If populated, a slots pull is spinning. The outcome is already decided and rides along with the timer.
+    /// </summary>
+    public QueuedAction? Slots { get; init; }
+
+    /// <summary>
+    ///     If populated, a wheel spin is running. The outcome is already decided and rides along with the timer.
+    /// </summary>
+    public QueuedAction? Wheel { get; init; }
+}

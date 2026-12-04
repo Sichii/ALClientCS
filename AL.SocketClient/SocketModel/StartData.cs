@@ -2,6 +2,7 @@
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using AL.Core.Definitions;
+using AL.SocketClient.Json.SystemTextJson;
 #endregion
 
 namespace AL.SocketClient.SocketModel;
@@ -48,13 +49,12 @@ public class StartData : CharacterData
     public int CodeVersion { get; init; }
 
     /// <summary>
-    ///     The emotions this character has unlocked and their unlock timestamps.
+    ///     If populated, the source text of the character's code. The <c>player</c> frame carries only a flag for it, as
+    ///     <see cref="AL.SocketClient.Model.Player.Code" />.
     /// </summary>
-    /// <remarks>
-    ///     Start-only: sent as <c>emx</c> on join and never on a <c>player</c> frame.
-    /// </remarks>
-    [JsonPropertyName("emx")]
-    public IReadOnlyDictionary<Emotion, float> Emotion { get; init; } = new Dictionary<Emotion, float>();
+    [JsonPropertyName("code")]
+    [JsonConverter(typeof(CodeTextConverter))]
+    public new string? Code { get; init; }
 
     /// <summary>Initial entity load for the map you loaded into.</summary>
     public EntitiesData Entities { get; init; } = null!;
@@ -122,4 +122,4 @@ public class StartData : CharacterData
     /// </remarks>
     [JsonPropertyName("acx")]
     public IReadOnlyDictionary<string, int> OwnedCosmetics { get; init; } = new Dictionary<string, int>();
-}
+}

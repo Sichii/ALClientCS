@@ -61,11 +61,80 @@ public record BossInfo : ILocation
     /// <summary>If populated, the current target of the boss.</summary>
     public string? Target { get; init; }
 
-    /// <summary>The X coordinate of the boss if it's alive.</summary>
-    public float X { get; init; }
+    /// <summary>
+    ///     If populated, the X coordinate of the boss. Absent while it is dead, and for a boss the server does not locate (the
+    ///     tiger, a timed special, goobrawl, an A/B test).
+    /// </summary>
+    public float? X { get; init; }
 
-    /// <summary>The Y coordinate of the boss if it's alive.</summary>
-    public float Y { get; init; }
+    /// <summary>
+    ///     If populated, the Y coordinate of the boss, paired with <see cref="X" />.
+    /// </summary>
+    public float? Y { get; init; }
+
+    /// <summary>
+    ///     If populated, when a timed special ends: the boss's despawn time, goobrawl's end, an A/B test's end, or the
+    ///     graveyard gargoyle's end.
+    /// </summary>
+    [JsonPropertyName("end")]
+    [JsonConverter(typeof(LenientDateTimeConverter))]
+    public DateTime? End { get; init; }
+
+    /// <summary>If populated, when the graveyard event started.</summary>
+    [JsonPropertyName("start")]
+    [JsonConverter(typeof(LenientDateTimeConverter))]
+    public DateTime? Start { get; init; }
+
+    /// <summary>If populated, the graveyard wave that is running.</summary>
+    [JsonPropertyName("wave")]
+    public int? Wave { get; init; }
+
+    /// <summary>
+    ///     If populated, how many waves the graveyard has in all.
+    /// </summary>
+    [JsonPropertyName("waves")]
+    public int? Waves { get; init; }
+
+    /// <summary>
+    ///     If populated, how many graveyard monsters are left in the wave.
+    /// </summary>
+    [JsonPropertyName("left")]
+    public int? Left { get; init; }
+
+    /// <summary>Whether the graveyard gargoyle is up.</summary>
+    [JsonPropertyName("gargoyle")]
+    public bool Gargoyle { get; init; }
+
+    /// <summary>
+    ///     If populated, when sign-ups for the A/B test close.
+    /// </summary>
+    [JsonPropertyName("signup_end")]
+    [JsonConverter(typeof(LenientDateTimeConverter))]
+    public DateTime? SignupEnd { get; init; }
+
+    /// <summary>If populated, team A's score in the A/B test.</summary>
+    [JsonPropertyName("A")]
+    public int? ScoreA { get; init; }
+
+    /// <summary>If populated, team B's score in the A/B test.</summary>
+    [JsonPropertyName("B")]
+    public int? ScoreB { get; init; }
+
+    /// <summary>
+    ///     If populated, the A/B test's id, which a character's sign-up is matched against.
+    /// </summary>
+    [JsonPropertyName("id")]
+    public string? TestId { get; init; }
+
+    /// <summary>
+    ///     The X coordinate as <see cref="IPoint" /> reads it: 0 when the server sent none.
+    /// </summary>
+    float IPoint.X => X ?? 0f;
+
+    /// <summary>
+    ///     The Y coordinate as <see cref="IPoint" /> reads it: 0 when the server sent none.
+    /// </summary>
+    float IPoint.Y => Y ?? 0f;
 
     public virtual bool Equals(IPoint? other) => IPoint.Comparer.Equals(this, other);
 

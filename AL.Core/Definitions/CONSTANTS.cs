@@ -48,6 +48,23 @@ public static class CONSTANTS
     /// </summary>
     public const float MAX_VISION = 800;
 
+    /// <summary>
+    ///     How far either side of a character, in x, the server sends it entities: its vision box is bounded per axis, not by
+    ///     a radius.
+    /// </summary>
+    public const float VISION_HALF_WIDTH = 700;
+
+    /// <summary>
+    ///     How far either side of a character, in y, the server sends it entities.
+    /// </summary>
+    public const float VISION_HALF_HEIGHT = 500;
+
+    /// <summary>
+    ///     How far past the vision box the client keeps an entity. The server re-sends a changed view only after the viewer
+    ///     moves this far, so a position the client predicts can sit this much ahead of the one the server judged.
+    /// </summary>
+    public const float VISION_MARGIN = 65;
+
     /// <summary>Center to center</summary>
     public const float NPC_RANGE = 400f * RANGE_SHAVE;
 

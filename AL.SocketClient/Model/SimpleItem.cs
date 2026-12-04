@@ -17,7 +17,17 @@ public sealed record SimpleItem : ISimpleItem, IOptionalObject
 {
     public bool ContainsData { get; set; }
 
+    /// <summary>
+    ///     If populated, the item's level. Sent on a traded item.
+    /// </summary>
+    public int? Level { get; init; }
+
     public string Name { get; init; } = null!;
+
+    /// <summary>
+    ///     If populated, the price the item was listed at. Sent on a traded item.
+    /// </summary>
+    public long? Price { get; init; }
 
     [JsonPropertyName("q")]
     public int Quantity { get; init; } = 1;

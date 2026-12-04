@@ -44,9 +44,11 @@ public sealed record ChestOpenedData
     /// <summary>A list of items received from the chest.</summary>
     public IReadOnlyList<ChestItem> Items { get; set; } = new List<ChestItem>();
 
-    /// <summary>The name of the player that opened the chest.</summary>
+    /// <summary>
+    ///     The name of the player that opened the chest. Null on a <see cref="Gone" /> frame.
+    /// </summary>
     [JsonPropertyName("opener")]
-    public string OpenerName { get; set; } = null!;
+    public string? OpenerName { get; set; }
 
     /// <summary>
     ///     Whether or not the contents of the chest will be distributed to the party.

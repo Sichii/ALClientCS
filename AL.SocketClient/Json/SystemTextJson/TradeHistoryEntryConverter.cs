@@ -9,8 +9,9 @@ using AL.SocketClient.SocketModel;
 namespace AL.SocketClient.Json.SystemTextJson;
 
 /// <summary>
-///     Binds the server's positional <c>[event, name, item, price]</c> trade-history tuple to a
-///     <see cref="TradeHistoryEntry" />. The price is <c>null</c> for giveaways.
+///     Binds the server's positional <c>[event, name, item, price, received]</c> trade-history tuple to a
+///     <see cref="TradeHistoryEntry" />. A giveaway sends no price, so it reads <c>null</c>. A swap sends <c>0</c> for the
+///     price and the item it received in the fifth slot, which fills <see cref="TradeHistoryEntry.Received" />.
 /// </summary>
 public sealed class TradeHistoryEntryConverter : JsonConverter<TradeHistoryEntry>
 {
@@ -43,4 +44,4 @@ public sealed class TradeHistoryEntryConverter : JsonConverter<TradeHistoryEntry
 
     public override void Write(Utf8JsonWriter writer, TradeHistoryEntry value, JsonSerializerOptions options)
         => throw new NotSupportedException();
-}
+}

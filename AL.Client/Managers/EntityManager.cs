@@ -4,6 +4,7 @@ using AL.Core.Definitions;
 using AL.Core.Extensions;
 using AL.Core.Helpers;
 using AL.SocketClient.Definitions;
+using AL.SocketClient.Model;
 using AL.SocketClient.SocketModel;
 using Chaos.Time;
 using CORE_CONSTANTS = AL.Core.Definitions.CONSTANTS;
@@ -73,6 +74,21 @@ public sealed class EntityManager : AsyncDeltaLoop
             await Client.RequestEntitiesAsync();
     }
 
+    /// <summary>
+    ///     Determines whether the server would still send this entity to the character: the same instance and a position
+    ///     inside the per-axis vision box, plus a margin for the character's predicted position.
+    /// </summary>
+    private bool IsInVision(EntityBase entity)
+    {
+        var character = Client.Character;
+
+        if (!character.InSameInstanceAs(entity) || !character.OnSameMapAs(entity))
+            return false;
+
+        return (Math.Abs(entity.X - character.X) < (CORE_CONSTANTS.VISION_HALF_WIDTH + CORE_CONSTANTS.VISION_MARGIN))
+               && (Math.Abs(entity.Y - character.Y) < (CORE_CONSTANTS.VISION_HALF_HEIGHT + CORE_CONSTANTS.VISION_MARGIN));
+    }
+
     private void UpdateMonsters(TimeSpan deltaTime)
     {
         List<string>? outOfSight = null;
@@ -82,7 +98,7 @@ public sealed class EntityManager : AsyncDeltaLoop
         {
             monster.Update(deltaTime);
 
-            if (Client.Character.DistanceWithInstanceCheck(monster) <= CORE_CONSTANTS.MAX_VISION)
+            if (IsInVision(monster))
                 continue;
 
             //counted apart: a whole collection dropping at once is the instance check reading an empty map or instance
@@ -113,7 +129,7 @@ public sealed class EntityManager : AsyncDeltaLoop
         {
             player.Update(deltaTime);
 
-            if (Client.Character.DistanceWithInstanceCheck(player) > CORE_CONSTANTS.MAX_VISION)
+            if (!IsInVision(player))
                 (outOfSight ??= []).Add(player.Id);
         }
 

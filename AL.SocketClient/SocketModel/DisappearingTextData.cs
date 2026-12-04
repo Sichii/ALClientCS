@@ -1,5 +1,6 @@
 #region
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
 #endregion
 
 namespace AL.SocketClient.SocketModel;
@@ -23,4 +24,23 @@ public sealed record DisappearingTextData
 
     public float X { get; init; }
     public float Y { get; init; }
+
+    /// <summary>
+    ///     Whether the server flagged the text as non-volatile (<c>nv</c>): broadcast to everyone in view rather than sent to
+    ///     the entity's owner alone.
+    /// </summary>
+    [JsonPropertyName("nv")]
+    public bool NonVolatile { get; init; }
+
+    /// <summary>
+    ///     If populated, the id of the phrase in the server's language catalog that <see cref="Message" /> was built from.
+    /// </summary>
+    [JsonPropertyName("phrase")]
+    public string? Phrase { get; init; }
+
+    /// <summary>
+    ///     If populated, the values the phrase is filled with.
+    /// </summary>
+    [JsonPropertyName("phrase_args")]
+    public JsonObject? PhraseArgs { get; init; }
 }

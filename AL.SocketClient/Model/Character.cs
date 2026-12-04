@@ -57,10 +57,6 @@ public class Character : Player, IEquatable<Character>
     [JsonInclude]
     public BankInfo? Bank { get; protected set; }
 
-    /// <summary>TODO: unknown</summary>
-    [JsonInclude]
-    public int Cache { get; protected set; }
-
     /// <summary>The account's premium currency (shells) balance.</summary>
     [JsonPropertyName("cash")]
     [JsonInclude]
@@ -73,12 +69,6 @@ public class Character : Player, IEquatable<Character>
     [JsonIgnore]
     [ShallowMergeIgnore]
     public CaveState? Cave { get; set; }
-
-    /// <summary>
-    ///     If populated, this contains all of the code executing for this character.
-    /// </summary>
-    [JsonInclude]
-    public new string? Code { get; protected set; }
 
     /// <summary>
     ///     What the network calls this character has made are costing it. Not all calls are equal, and this is not a count -
@@ -345,6 +335,7 @@ public class Character : Player, IEquatable<Character>
     ///     The last prediction <c>q_data</c> sent for each inventory slot. Outlives the inventory frame that retires the
     ///     placeholder, which arrives straight after the <c>q_data</c> carrying the roll's last digits.
     /// </summary>
+    [ShallowMergeIgnore]
     public IReadOnlyDictionary<int, Prediction> LastPredictions { get; private set; } = new Dictionary<int, Prediction>();
 
     /// <summary>
@@ -401,4 +392,4 @@ public class Character : Player, IEquatable<Character>
             UpdateLocation((IInstancedLocation)data);
         }
     }
-}
+}

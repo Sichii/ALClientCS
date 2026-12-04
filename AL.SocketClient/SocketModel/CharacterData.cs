@@ -16,4 +16,11 @@ public class CharacterData : Character
     /// </summary>
     [JsonPropertyName("hitchhikers")]
     public IReadOnlyList<JsonArray> ExtraEvents { get; init; } = new List<JsonArray>();
-}
+
+    /// <summary>
+    ///     Whether the server asked the client to reopen the window it has open, which the game's own client does after an
+    ///     operation that changed what the window shows.
+    /// </summary>
+    [JsonPropertyName("reopen")]
+    public bool Reopen { get; init; }
+}

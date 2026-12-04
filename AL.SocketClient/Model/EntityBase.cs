@@ -79,7 +79,8 @@ public abstract class EntityBase : AttributedObjectBase,
     ///     This number starts at 0 and iterates by 1 every time a new version of this entity's data is sent.
     /// </summary>
     [JsonPropertyName("cid")]
-    public int ContinuousId { get; init; }
+    [JsonInclude]
+    public int ContinuousId { get; protected set; }
 
     /// <summary>
     ///     If populated, the <see cref="Id" /> of the entity this one is focused on.
@@ -245,8 +246,10 @@ public abstract class EntityBase : AttributedObjectBase,
         {
             "abs"        => EntityUpdateField.ABS,
             "angle"      => EntityUpdateField.Angle,
+            "1hp"        => EntityUpdateField.OneHP,
             "armor"      => EntityUpdateField.Armor,
             "attack"     => EntityUpdateField.Attack,
+            "cid"        => EntityUpdateField.ContinuousId,
             "s"          => EntityUpdateField.Conditions,
             "focus"      => EntityUpdateField.Focus,
             "frequency"  => EntityUpdateField.Frequency,
@@ -375,7 +378,7 @@ public abstract class EntityBase : AttributedObjectBase,
     /// <remarks>
     ///     The server omits a soft property equal to its default, as the browser's <c>adopt_soft_properties</c> assumes.
     /// </remarks>
-    public void BackfillSoftDefault(EntityUpdateField field, float value)
+    public void BackfillSoftDefault(EntityUpdateField field, double value)
     {
         //the frame carried a real value for this field; never override it with the def
         if ((PresentFields & field) != 0)
@@ -384,27 +387,27 @@ public abstract class EntityBase : AttributedObjectBase,
         switch (field)
         {
             case EntityUpdateField.HP:
-                HP = value;
+                HP = (float)value;
 
                 break;
             case EntityUpdateField.MaxHP:
-                MaxHP = value;
+                MaxHP = (float)value;
 
                 break;
             case EntityUpdateField.MP:
-                MP = value;
+                MP = (float)value;
 
                 break;
             case EntityUpdateField.MaxMP:
-                MaxMP = value;
+                MaxMP = (float)value;
 
                 break;
             case EntityUpdateField.Attack:
-                Attack = value;
+                Attack = (float)value;
 
                 break;
             case EntityUpdateField.Speed:
-                Speed = value;
+                Speed = (float)value;
 
                 break;
             case EntityUpdateField.XP:
@@ -412,29 +415,40 @@ public abstract class EntityBase : AttributedObjectBase,
 
                 break;
             case EntityUpdateField.Frequency:
-                Frequency = value;
+                Frequency = (float)value;
 
                 break;
             case EntityUpdateField.Armor:
-                Armor = value;
+                Armor = (float)value;
 
                 break;
             case EntityUpdateField.Resistance:
-                Resistance = value;
+                Resistance = (float)value;
 
                 break;
             case EntityUpdateField.Range:
-                Range = value;
+                Range = (float)value;
 
                 break;
             case EntityUpdateField.Level:
                 Level = (int)value;
 
                 break;
+            default:
+                ApplySoftDefault(field, value);
+
+                break;
         }
 
         PresentFields |= field;
     }
+
+    /// <summary>
+    ///     Applies a soft default for a field only a subclass holds.
+    /// </summary>
+    /// <param name="field">The field the frame left out.</param>
+    /// <param name="value">The value its definition gives it.</param>
+    protected virtual void ApplySoftDefault(EntityUpdateField field, double value) { }
 
     public void CorrectAndCompensate(IPoint point, TimeSpan offset)
     {
@@ -571,6 +585,9 @@ public abstract class EntityBase : AttributedObjectBase,
         if ((present & EntityUpdateField.ABS) != 0)
             ABS = @new.ABS;
 
+        if ((present & EntityUpdateField.ContinuousId) != 0)
+            ContinuousId = @new.ContinuousId;
+
         if ((present & EntityUpdateField.Armor) != 0)
             Armor = @new.Armor;
 
@@ -704,4 +721,4 @@ public abstract class EntityBase : AttributedObjectBase,
                     In = @in
                 });
     }
-}
+}

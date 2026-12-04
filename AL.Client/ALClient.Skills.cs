@@ -367,6 +367,33 @@ public abstract partial class ALClient
     }
 
     /// <summary>
+    ///     Asynchronously uses Temporal Surge, requiring an equipped orb of temporal forces.
+    /// </summary>
+    /// <returns>
+    ///     The time left on each pending respawn the cast reached, in milliseconds; empty when it reached none.
+    /// </returns>
+    /// <exception cref="InvalidOperationException">Failed to use 'temporalsurge'. ({reason})</exception>
+    public async Task<IReadOnlyList<double>> TemporalSurgeAsync()
+    {
+        IReadOnlyList<double> times = [];
+
+        //the reply carries no place, and it arrives before the skill_timeout that completes the cast
+        using var responseCallback = Socket.On<GameResponseData>(
+            ALSocketMessageType.GameResponse,
+            data =>
+            {
+                if (data.ResponseType == GameResponseType.Temporalsurge)
+                    times = data.Times ?? [];
+
+                return TaskCache.FALSE;
+            });
+
+        await UseSkillCoreAsync("temporalsurge");
+
+        return times;
+    }
+
+    /// <summary>
     ///     Asynchronously uses Warp, jumping to any point on a map. Requires an equipped warpvest.
     /// </summary>
     /// <param name="x">The x coordinate to warp to.</param>

@@ -59,10 +59,10 @@ public sealed record Prediction : IOptionalObject
     public string? OfferingName { get; init; }
 
     /// <summary>
-    ///     The name of the scroll being used to upgrade the item.
+    ///     The name of the scroll being used to upgrade the item. Null for an offering-only upgrade, which uses no scroll.
     /// </summary>
     [JsonPropertyName("scroll")]
-    public string ScrollName { get; init; } = null!;
+    public string? ScrollName { get; init; }
 
     /// <summary>
     ///     Whether the roll has been revealed to succeed, published with 22% of the animation left (capped at 2.2s). False
@@ -76,4 +76,4 @@ public sealed record Prediction : IOptionalObject
     /// </summary>
     [JsonIgnore]
     public string? Title { get; set; }
-}
+}

@@ -1483,7 +1483,46 @@ public enum UIDataType
     /// <summary>A skill refused by a dampening field.</summary>
     Dampened,
 
-    Throw
+    Throw,
+
+    //appended, never inserted: no member carries an explicit value, so inserting renumbers every later ordinal
+    Absorb,
+
+    [EnumMember(Value = "beacon_of_resolve")]
+    BeaconOfResolve,
+
+    Blinking,
+
+    Charm,
+
+    Command,
+
+    Entangle,
+
+    [EnumMember(Value = "fire_resist")]
+    FireResist,
+
+    [EnumMember(Value = "freeze_resist")]
+    FreezeResist,
+
+    Graveyard,
+
+    Intervene,
+
+    [EnumMember(Value = "poison_resist")]
+    PoisonResist,
+
+    Pull,
+
+    Reindeer,
+
+    Slots,
+
+    TrickOrTreat,
+
+    Wheel,
+
+    WitchCipher
 }
 
 [StjJson.JsonConverter(typeof(StjConverters.TolerantStringEnumConverterFactory))]
@@ -1527,4 +1566,4 @@ public enum GamePlayMode
     Hardcore,
     Test,
     Dungeon
-}
+}

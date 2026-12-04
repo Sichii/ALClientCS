@@ -470,8 +470,22 @@ public sealed record CaveShop
 /// </summary>
 public sealed record CaveChat
 {
+    /// <summary>If populated, the speaker's cosmetics.</summary>
+    [JsonPropertyName("cx")]
+    public CosmeticInfo? Cosmetics { get; init; }
+
     [JsonPropertyName("name")]
     public string Name { get; init; } = null!;
+
+    /// <summary>If populated, the speaker's skin.</summary>
+    [JsonPropertyName("skin")]
+    public string? Skin { get; init; }
+
+    /// <summary>
+    ///     If populated, the line's phrase, for translating it.
+    /// </summary>
+    [JsonPropertyName("text_message")]
+    public PhraseMessage? TextMessage { get; init; }
 
     [JsonPropertyName("text")]
     public string? Text { get; init; }
@@ -484,11 +498,33 @@ public sealed record CaveCue
     [JsonPropertyName("actor")]
     public string? Actor { get; init; }
 
+    /// <summary>The cue's serial number within the run.</summary>
+    [JsonPropertyName("id")]
+    public int Id { get; init; }
+
+    /// <summary>If populated, what kind of cue this is.</summary>
+    [JsonPropertyName("kind")]
+    public string? Kind { get; init; }
+
     [JsonPropertyName("map")]
     public string? Map { get; init; }
 
     [JsonPropertyName("text")]
     public string? Text { get; init; }
+
+    /// <summary>
+    ///     If populated, the line's phrase, for translating it.
+    /// </summary>
+    [JsonPropertyName("text_message")]
+    public PhraseMessage? TextMessage { get; init; }
+
+    /// <summary>The x position of the actor that spoke.</summary>
+    [JsonPropertyName("x")]
+    public float X { get; init; }
+
+    /// <summary>The y position of the actor that spoke.</summary>
+    [JsonPropertyName("y")]
+    public float Y { get; init; }
 }
 
 /// <summary>
@@ -556,6 +592,12 @@ public sealed record CavePurse
 
     [JsonPropertyName("gold")]
     public long Gold { get; init; }
+
+    /// <summary>
+    ///     Whether the amount went into the shared purse. The server always sets it on a cave chest.
+    /// </summary>
+    [JsonPropertyName("shared")]
+    public bool Shared { get; init; }
 }
 
 /// <summary>

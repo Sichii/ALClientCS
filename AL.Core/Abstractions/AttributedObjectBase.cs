@@ -164,6 +164,12 @@ public abstract class AttributedObjectBase : IAttributed
     [JsonInclude]
     public float Vit { get; protected set; }
 
+    /// <summary>
+    ///     The experience the entity has toward its next level. A double, because a character's xp climbs past what a float
+    ///     holds exactly.
+    /// </summary>
     [JsonInclude]
-    public float XP { get; protected set; }
-}
+    public double XP { get; protected set; }
+
+    float IAttributed.XP => (float)XP;
+}

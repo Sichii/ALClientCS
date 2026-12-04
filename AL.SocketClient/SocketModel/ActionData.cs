@@ -79,8 +79,35 @@ public record ActionData : IPoint
 
     public float Y { get; init; }
 
+    /// <summary>The map the attacker was on when it fired.</summary>
+    public string? Map { get; init; }
+
+    /// <summary>The instance the attacker was in when it fired.</summary>
+    public string? In { get; init; }
+
+    /// <summary>
+    ///     If populated, how far to the side of the attacker this shot leaves from, in a volley that fans out.
+    /// </summary>
+    [JsonPropertyName("origin_offset")]
+    public float? OriginOffset { get; init; }
+
+    /// <summary>
+    ///     If populated, the offhand shield a shield slam was cast with.
+    /// </summary>
+    public ActionShield? Shield { get; init; }
+
     [JsonIgnore]
     public DateTime Created { get; } = DateTime.UtcNow;
 
     public virtual bool Equals(IPoint? other) => IPoint.Comparer.Equals(this, other);
+}
+
+/// <summary>Represents the shield a shield slam was cast with.</summary>
+public sealed record ActionShield
+{
+    /// <summary>The level of the shield.</summary>
+    public int Level { get; init; }
+
+    /// <summary>The name of the shield item.</summary>
+    public string Name { get; init; } = null!;
 }
