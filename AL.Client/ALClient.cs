@@ -5836,11 +5836,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         {
             OnMonsterDeath?.Invoke(
                 this,
-                new MonsterDeathData(
-                    monster.Id,
-                    monster.Name,
-                    data.Points,
-                    monster.Level));
+                new MonsterDeathData(monster, data.Points));
 
             ForgetBoss(monster.Name);
         }
