@@ -954,7 +954,14 @@ public abstract partial class ALClient
     ///     Specifies whether the item in inventory slot 0 is attached.
     /// </param>
     /// <exception cref="ArgumentNullException">to</exception>
-    public Task MailAsync(
+    /// <exception cref="InvalidOperationException">
+    ///     The server refused the mail or failed to deliver it: <c>mail_failed</c>, or a refusal such as <c>in_progress</c>.
+    ///     The server puts a refused item back in the bags.
+    /// </exception>
+    /// <exception cref="TimeoutException">
+    ///     No answer came. The mail may still have gone out.
+    /// </exception>
+    public async Task MailAsync(
         string to,
         string? subject = null,
         string? message = null,
@@ -962,36 +969,91 @@ public abstract partial class ALClient
     {
         ArgumentNullException.ThrowIfNull(to);
 
-        return Socket.EmitAsync(
+        //the server commits the mail and the sender's bags in its database before it answers
+        const int MAIL_TIMEOUT_MS = 30_000;
+
+        var requestId = RequestId.Create();
+        var source = new TaskCompletionSource<Expectation>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var gameResponseCallback = Socket.On<GameResponseData>(
+            ALSocketMessageType.GameResponse,
+            data =>
+            {
+                var result = data.ResponseType switch
+                {
+                    GameResponseType.MailSent when requestId.EqualsI(data.RequestId!) => source.TrySetResult(Expectation.Success),
+                    GameResponseType.MailFailed when requestId.EqualsI(data.RequestId!) => source.TrySetResult(
+                        $"Failed to mail {to}. ({data.Reason ?? "mail_failed"})"),
+
+                    //invalid, in_progress and not_in_this_server are refused before the request id is read
+                    _ when data.Failed && (data.Place == "mail") => source.TrySetResult(
+                        $"Failed to mail {to}. ({data.Reason ?? data.ResponseType.ToString()})"),
+                    _ => false
+                };
+
+                return Task.FromResult(result);
+            });
+
+        await Socket.EmitAsync(
             ALSocketEmitType.Mail,
             new
             {
                 to,
                 subject,
                 message,
-                item = sendItem
+                item = sendItem,
+                request_id = requestId
             });
+
+        var expectation = await source.Task.WithTimeout(MAIL_TIMEOUT_MS);
+        expectation.ThrowIfUnsuccessful();
     }
 
     /// <summary>
     ///     Asynchronously takes the item attached to a received mail into the inventory.
     /// </summary>
     /// <param name="mailId">The id of the mail.</param>
-    /// <param name="requestId">
-    ///     If populated, the token every answer to this emit echoes as <c>request_id</c>.
-    /// </param>
     /// <exception cref="ArgumentNullException">mailId</exception>
-    public Task TakeMailItemAsync(string mailId, string? requestId = null)
+    /// <exception cref="InvalidOperationException">
+    ///     The server refused to hand the item over.
+    /// </exception>
+    /// <exception cref="TimeoutException">
+    ///     No answer came. The item may still have been taken.
+    /// </exception>
+    public async Task TakeMailItemAsync(string mailId)
     {
         ArgumentNullException.ThrowIfNull(mailId);
 
-        return Socket.EmitAsync(
+        //the server moves the item out of the mail in its database before it answers
+        const int TAKE_TIMEOUT_MS = 30_000;
+
+        var requestId = RequestId.Create();
+        var source = new TaskCompletionSource<Expectation>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        using var gameResponseCallback = Socket.On<GameResponseData>(
+            ALSocketMessageType.GameResponse,
+            data =>
+            {
+                if (!requestId.EqualsI(data.RequestId!))
+                    return TaskCache.FALSE;
+
+                var result = data.Failed
+                    ? source.TrySetResult($"Failed to take the item from mail {mailId}. ({data.Reason ?? data.ResponseType.ToString()})")
+                    : source.TrySetResult(Expectation.Success);
+
+                return Task.FromResult(result);
+            });
+
+        await Socket.EmitAsync(
             ALSocketEmitType.TakeMailItem,
             new
             {
                 id = mailId,
                 request_id = requestId
             });
+
+        var expectation = await source.Task.WithTimeout(TAKE_TIMEOUT_MS);
+        expectation.ThrowIfUnsuccessful();
     }
     #endregion
 

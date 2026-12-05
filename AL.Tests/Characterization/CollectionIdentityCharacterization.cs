@@ -64,7 +64,7 @@ public class CollectionIdentityCharacterization
             .Should()
             .Be("franky");
 
-        // ALClient mutates this dictionary in place (DestroyEntity removes, OnServerInfo mutates HP).
+        // ALClient mutates this dictionary in place (DestroyEntity removes, OnServerInfoReceived mutates HP).
         downcast.Remove("franky");
 
         data.BossInfo

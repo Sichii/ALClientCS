@@ -422,6 +422,79 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     /// </summary>
     public event EventHandler<TavernData>? OnTavern;
 
+    /// <summary>
+    ///     An event fired for every <c>action</c> frame: an attack or skill projectile leaving its caster.
+    /// </summary>
+    public event EventHandler<ActionData>? OnAction;
+
+    /// <summary>
+    ///     An event fired for every <c>player</c> frame, after it is merged into <see cref="Character" />.
+    /// </summary>
+    public event EventHandler<CharacterData>? OnCharacter;
+
+    /// <summary>An event fired for every <c>chat_log</c> frame.</summary>
+    public event EventHandler<ChatLogData>? OnChatLog;
+
+    /// <summary>
+    ///     An event fired when a chest is opened, after it has left <see cref="Chests" />.
+    /// </summary>
+    public event EventHandler<ChestOpenedData>? OnChestOpened;
+
+    /// <summary>
+    ///     An event fired for every <c>disappearing_text</c> frame.
+    /// </summary>
+    public event EventHandler<DisappearingTextData>? OnDisappearingText;
+
+    /// <summary>An event fired when a chest drops.</summary>
+    public event EventHandler<DropData>? OnDrop;
+
+    /// <summary>An event fired for every <c>game_log</c> frame.</summary>
+    public event EventHandler<GameMessageData>? OnGameLog;
+
+    /// <summary>
+    ///     An event fired for every <c>game_response</c> frame, after the client applied it, and before any awaiting call that
+    ///     subscribed later sees it.
+    /// </summary>
+    public event EventHandler<GameResponseData>? OnGameResponse;
+
+    /// <summary>
+    ///     An event fired for every <c>new_map</c> frame, after the character is moved and the frame's entities applied.
+    /// </summary>
+    public event EventHandler<NewMapData>? OnNewMap;
+
+    /// <summary>
+    ///     An event fired for every <c>party_update</c> frame, after it is applied to <see cref="Party" />.
+    /// </summary>
+    public event EventHandler<PartyUpdateData>? OnPartyUpdate;
+
+    /// <summary>
+    ///     An event fired for every private message this character sends or receives.
+    /// </summary>
+    public event EventHandler<PmData>? OnPrivateMessage;
+
+    /// <summary>
+    ///     An event fired for every <c>q_data</c> frame, after it is applied.
+    /// </summary>
+    public event EventHandler<QueuedActionData>? OnQueuedAction;
+
+    /// <summary>
+    ///     An event fired for every <c>upgrade</c> result frame, after it is applied.
+    /// </summary>
+    public event EventHandler<QueuedActionResultData>? OnQueuedActionResult;
+
+    /// <summary>
+    ///     An event fired for every <c>server_info</c> frame, after it is applied.
+    /// </summary>
+    public event EventHandler<EventAndBossData>? OnServerInfo;
+
+    /// <summary>
+    ///     An event fired for every <c>skill_timeout</c> frame, after the cooldown is set.
+    /// </summary>
+    public event EventHandler<SkillTimeoutData>? OnSkillTimeout;
+
+    /// <summary>An event fired for every <c>ui</c> frame.</summary>
+    public event EventHandler<UIData>? OnUi;
+
     #region Checks
     /// <summary>
     ///     Determines whether the open bank refuses an NPC trade, which the server answers with <c>cant_in_bank</c> before any
@@ -5637,7 +5710,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         Socket.OnEmit += RaiseEmit;
 
         Socket.On<StartData>(ALSocketMessageType.Start, OnStartAsync);
-        Socket.On<ChestOpenedData>(ALSocketMessageType.ChestOpened, OnChestOpened);
+        Socket.On<ChestOpenedData>(ALSocketMessageType.ChestOpened, OnChestOpenedReceived);
         Socket.On<string[]>(ALSocketMessageType.ChestsRemoved, OnChestsRemoved);
         Socket.On<CharacterData>(ALSocketMessageType.Character, OnCharacterAsync);
         Socket.On<CorrectionData>(ALSocketMessageType.Correction, OnCorrectionAsync);
@@ -5650,14 +5723,14 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         Socket.On<PartyUpdateData>(ALSocketMessageType.PartyUpdate, OnPartyUpdateAsync);
         Socket.On<InviteData>(ALSocketMessageType.Invite, OnPartyInvited);
         Socket.On<QueuedActionData>(ALSocketMessageType.QueuedActionData, OnQueuedActionAsync);
-        Socket.On<QueuedActionResultData>(ALSocketMessageType.QueuedActionResult, OnQueuedActionResult);
+        Socket.On<QueuedActionResultData>(ALSocketMessageType.QueuedActionResult, OnQueuedActionResultReceived);
         Socket.On<WelcomeData>(ALSocketMessageType.Welcome, OnWelcomeAsync);
         Socket.On<ActionData>(ALSocketMessageType.Action, OnActionAsync);
         Socket.On<DeathData>(ALSocketMessageType.Death, OnDeathAsync);
         Socket.On<DisappearData>(ALSocketMessageType.Disappear, OnDisappearAsync);
         Socket.On<HitData>(ALSocketMessageType.Hit, OnHitAsync);
         Socket.On<NewMapData>(ALSocketMessageType.NewMap, OnNewMapAsync);
-        Socket.On<EventAndBossData>(ALSocketMessageType.ServerInfo, OnServerInfo);
+        Socket.On<EventAndBossData>(ALSocketMessageType.ServerInfo, OnServerInfoReceived);
         Socket.On<SkillTimeoutData>(ALSocketMessageType.SkillTimeout, OnSkillTimeoutAsync);
         Socket.On<RequestData>(ALSocketMessageType.Request, OnPartyRequested);
         Socket.On<CmData>(ALSocketMessageType.Cm, OnCodeMessageReceived);
@@ -5668,6 +5741,11 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         Socket.On<TavernData>(ALSocketMessageType.Tavern, OnTavernReceived);
         Socket.On<MapChunkData>(ALSocketMessageType.MapChunk, OnMapChunkAsync);
         Socket.On<CaveData>(ALSocketMessageType.Cave, OnCaveAsync);
+        Socket.On<UIData>(ALSocketMessageType.UI, OnUiReceived);
+        Socket.On<DisappearingTextData>(ALSocketMessageType.DisappearingText, OnDisappearingTextReceived);
+        Socket.On<ChatLogData>(ALSocketMessageType.ChatLog, OnChatLogReceived);
+        Socket.On<PmData>(ALSocketMessageType.Pm, OnPrivateMessageReceived);
+        Socket.On<GameMessageData>(ALSocketMessageType.GameLog, OnGameLogReceived);
 
         EntityManager.AttachListener();
     }
@@ -5719,9 +5797,11 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
             }
     }
 
-    protected Task<bool> OnChestOpened(ChestOpenedData data)
+    protected Task<bool> OnChestOpenedReceived(ChestOpenedData data)
     {
         Chests.Remove(data.Id, out _);
+
+        Raise(OnChestOpened, data);
 
         return TaskCache.FALSE;
     }
@@ -5804,6 +5884,41 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         return TaskCache.FALSE;
     }
 
+    protected Task<bool> OnUiReceived(UIData data)
+    {
+        Raise(OnUi, data);
+
+        return TaskCache.FALSE;
+    }
+
+    protected Task<bool> OnDisappearingTextReceived(DisappearingTextData data)
+    {
+        Raise(OnDisappearingText, data);
+
+        return TaskCache.FALSE;
+    }
+
+    protected Task<bool> OnChatLogReceived(ChatLogData data)
+    {
+        Raise(OnChatLog, data);
+
+        return TaskCache.FALSE;
+    }
+
+    protected Task<bool> OnPrivateMessageReceived(PmData data)
+    {
+        Raise(OnPrivateMessage, data);
+
+        return TaskCache.FALSE;
+    }
+
+    protected Task<bool> OnGameLogReceived(GameMessageData data)
+    {
+        Raise(OnGameLog, data);
+
+        return TaskCache.FALSE;
+    }
+
     protected Task<bool> OnAchievementProgressAsync(AchievementProgressData data)
     {
         AchievementProgress.AddOrUpdate(data.Name, data, (_, _) => data);
@@ -5815,6 +5930,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     {
         if (!string.IsNullOrEmpty(data.ProjectileId))
             Projectiles.AddOrUpdate(data.ProjectileId, data, (_, _) => data);
+
+        Raise(OnAction, data);
 
         return TaskCache.FALSE;
     }
@@ -5856,6 +5973,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
                     Logger.Error($"Failed to handle hitchhiked event. ({raw}){Environment.NewLine}{e}");
                 }
             }
+
+        Raise(OnCharacter, data);
 
         return false;
     }
@@ -5903,6 +6022,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     protected Task<bool> OnDropAsync(DropData data)
     {
         Chests.AddOrUpdate(data.Id, data, (_, _) => data);
+
+        Raise(OnDrop, data);
 
         return TaskCache.FALSE;
     }
@@ -5995,7 +6116,11 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
     protected Task<bool> OnGameResponseAsync(GameResponseData data)
     {
         if (!data.ContainsData)
+        {
+            Raise(OnGameResponse, data);
+
             return TaskCache.FALSE;
+        }
 
         // ReSharper disable once SwitchStatementMissingSomeEnumCasesNoDefault
         switch (data.ResponseType)
@@ -6038,6 +6163,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
                 break;
             }
         }
+
+        Raise(OnGameResponse, data);
 
         return TaskCache.FALSE;
     }
@@ -6095,12 +6222,16 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
         await OnEntitiesAsync(data.Entities);
 
+        Raise(OnNewMap, data);
+
         return false;
     }
 
     protected Task<bool> OnPartyUpdateAsync(PartyUpdateData data)
     {
         Party = data;
+
+        Raise(OnPartyUpdate, data);
 
         return TaskCache.FALSE;
     }
@@ -6113,6 +6244,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         //the prediction under an in-progress upgrade or compound, sent only here, as its roll's digits are revealed
         if (data.Prediction is { } prediction)
             Character.Update(data.Slot, prediction);
+
+        Raise(OnQueuedAction, data);
 
         return TaskCache.FALSE;
     }
@@ -6130,7 +6263,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
                 BossSpawns[name] = spawn;
     }
 
-    protected Task<bool> OnServerInfo(EventAndBossData data)
+    protected Task<bool> OnServerInfoReceived(EventAndBossData data)
     {
         var bossInfoDic = (Dictionary<string, BossInfo>)data.BossInfo;
 
@@ -6149,6 +6282,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
                 bossInfo.SetFullHP(mData.HP);
             }
+
+        Raise(OnServerInfo, data);
 
         return TaskCache.FALSE;
     }
@@ -6184,6 +6319,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
         Cooldowns.AddOrUpdate(cooldownKey, cooldownInfo, (_, _) => cooldownInfo);
 
+        Raise(OnSkillTimeout, data);
+
         return TaskCache.FALSE;
     }
 
@@ -6207,7 +6344,7 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
         return false;
     }
 
-    protected Task<bool> OnQueuedActionResult(QueuedActionResultData data)
+    protected Task<bool> OnQueuedActionResultReceived(QueuedActionResultData data)
     {
         if (Character.QueuedActions != null)
 
@@ -6241,6 +6378,8 @@ public abstract partial class ALClient : IAsyncDisposable, IDeltaUpdatable
 
                 // token exchanges and poof have no queued action to clear
             }
+
+        Raise(OnQueuedActionResult, data);
 
         return TaskCache.FALSE;
     }
