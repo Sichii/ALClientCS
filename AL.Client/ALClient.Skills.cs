@@ -205,7 +205,8 @@ public abstract partial class ALClient
                     GameResponseType.AttackFailed when (targetId != null) && targetId.EqualsI(data.TargetId!) => source.TrySetResult(
                         $"{failurePrefix} (failed)"),
                     GameResponseType.Disabled when skillName.EqualsI(data.Place!) => source.TrySetResult($"{failurePrefix} (disabled)"),
-                    GameResponseType.Cooldown when skillName.EqualsI(data.Place!) => source.TrySetResult($"{failurePrefix} (on cooldown)"),
+                    GameResponseType.Cooldown when skillName.EqualsI(data.Place!) => source.TrySetResult(
+                        $"{failurePrefix} (on cooldown, {data.CooldownMS:0}ms left)"),
                     GameResponseType.NoLevel when skillName.EqualsI(data.Place!) => source.TrySetResult($"{failurePrefix} (level too low)"),
 
                     //the skill handler's own no_mp names the skill; commence_attack has three that send a bare code with
